@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Du prompt linéaire au prompt structuré</title>
+<meta name="claude:search" content="Parcours interactif pour débutants qui fait passer d'une question simple à un prompt structuré et segmenté. L'apprenant teste les limites d'un prompt linéaire, simule des relances, découpe une requête en segments de couleur, trie des fragments entre clarté, contexte et cadrage, puis construit son propre prompt. Exercices, quiz et note pour le formateur, en français.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: atelier patient, qui pose des questions avant de donner les réponses.
+   IDEA: la feuille de prompt passée au surligneur, segment par segment.
+   PICTURE: une phrase grise qui se colore morceau par morceau.
+   COLOUR and TYPE: charte Akyos (marine, violet, citron) + surligneurs du support ; Archivo / Atkinson Hyperlegible.
+   LAYOUT: bandeau marine, puis 8 étapes en colonne, chacune : question, essai, retour. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F6FC,#0C1136);--surface:light-dark(#FFFFFF,#151B4A);--ink:light-dark(#0B1560,#F2F3FF);--text:light-dark(#20275A,#DDE0F5);
+--muted:light-dark(#565D88,#A5AAD1);--line:light-dark(#D5D8EC,#2F3670);--violet:light-dark(#5A3FC0,#B7A9FF);--vsoft:light-dark(#ECE8FB,#262A63);
+--lime:#DFFF4F;--band:light-dark(#0B1560,#141A52);--good:light-dark(#17733F,#63D79E);--gsoft:light-dark(#DFF3E7,#123A33);
+--bad:light-dark(#B42B24,#FF9A92);--bsoft:light-dark(#FBE3E1,#42202B);--warn:light-dark(#935600,#F0B765);--wsoft:light-dark(#FBEBD0,#3B2E17);
+--d:"Archivo","Arial Narrow",Arial,sans-serif;--b:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--b);overflow-x:clip}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+h1,h2,h3{font-family:var(--d);color:var(--ink);font-stretch:110%;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.06;font-weight:800}
+h3{font-size:19px;line-height:1.2;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:max(5vw,16px)}
+.hero{background:var(--band);color:#F5F6FC}
+.hero .wrap{display:grid;gap:22px;padding-block:44px 30px}
+.hero h1{color:#F5F6FC;font-size:clamp(34px,5vw,52px);line-height:1.04;font-weight:800;max-width:20ch}
+.hero .lead{max-width:62ch;font-size:18px;color:#DDE0F5}
+.demo{background:#F5F6FC;color:#0B1560;border-radius:8px;padding:clamp(16px,3vw,28px);display:grid;gap:14px}
+.demo .lbl{font-size:13px;font-weight:700;color:#565D88}
+.demo .flat{font-size:clamp(17px,2.2vw,22px);color:#565D88;border-bottom:2px dashed #C9CCE0;padding-bottom:12px}
+.demo .seg{font:700 clamp(18px,2.5vw,26px)/1.7 var(--b)}
+.hero nav{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #34407F;padding-top:16px}
+.hero nav a{color:#F5F6FC;text-decoration:none;font-weight:700;font-size:15px;padding:7px 12px;border:1.5px solid #5D679F;border-radius:4px}
+.hero nav a:hover{background:var(--lime);border-color:var(--lime);color:#0B1560}
+.hero :focus-visible{outline-color:var(--lime)}
+mark{color:#0B1560;padding:.05em .2em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.k-act{background:#B9DB9F}.k-suj{background:#FFF29A}.k-ang{background:#93CDEE}.k-ax1{background:#7DB95F}.k-ax2{background:#A99BCB}.k-per{background:#E3B6D6}
+.demo .seg mark{opacity:.12;transition:opacity .5s}
+.demo .seg.go mark{opacity:1}
+@media (prefers-reduced-motion:reduce){.demo .seg mark{opacity:1;transition:none}html{scroll-behavior:auto}}
+section{padding-block:clamp(40px,6vw,68px)}
+section+section{border-top:1px solid var(--line)}
+.step{font-weight:700;color:var(--violet);font-size:15px}
+.head{display:grid;gap:10px;max-width:68ch;margin-bottom:24px}
+.head p:last-child{font-size:18px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:clamp(16px,2.6vw,26px);display:grid;gap:16px}
+.card+.card{margin-top:18px}
+.prompt{font-size:18px;line-height:1.8;background:var(--vsoft);border-radius:6px;padding:14px 16px;color:var(--ink)}
+.ask{border-left:4px solid var(--violet);padding:4px 0 4px 14px;font-weight:700;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:10px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--violet)}
+.btn[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:var(--surface)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ok{background:var(--gsoft);border-color:var(--good);color:var(--good)}
+.btn.no{background:var(--bsoft);border-color:var(--bad);color:var(--bad)}
+.fb{border-radius:6px;padding:12px 14px;font-size:16px}
+.fb:empty{display:none}
+.fb.g{background:var(--gsoft);color:var(--text);border-left:4px solid var(--good)}
+.fb.r{background:var(--bsoft);color:var(--text);border-left:4px solid var(--bad)}
+.fb.n{background:var(--wsoft);color:var(--text);border-left:4px solid var(--warn)}
+.take{background:var(--band);color:#F5F6FC;border-radius:8px;padding:16px 18px;font-size:18px}
+.take b{color:var(--lime)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.persona{border:1.5px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;align-content:start}
+.persona small{color:var(--muted);font-size:14px}
+.sample{font-size:15px;color:var(--muted);font-style:italic}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(560px,92%);padding:10px 14px;border-radius:10px;font-size:16px}
+.bub.me{justify-self:end;background:var(--violet);color:var(--surface)}
+.bub.ai{background:var(--vsoft);color:var(--text)}
+.bub em{display:block;font-size:13px;font-style:normal;opacity:.8;margin-bottom:2px}
+.meter{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;color:var(--ink)}
+.meter span{background:var(--vsoft);border-radius:999px;padding:4px 12px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 28px;gap:8px 12px;align-items:center}
+select,input[type=text],textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font-size:16px}
+textarea{min-height:64px;resize:vertical}
+label{font-weight:700;font-size:15px;color:var(--ink)}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mix div{display:grid;gap:6px}
+.hist{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink);font-family:var(--d);font-stretch:105%}
+.tog{display:flex;flex-wrap:wrap;gap:10px}
+.tog label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--violet)}
+.sym{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sym li{padding:8px 12px;border-radius:6px;background:var(--bsoft);font-size:16px}
+.sym li.okk{background:var(--gsoft)}
+.order{display:flex;flex-wrap:wrap;gap:8px}
+.slot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.slot div{border:1.5px dashed var(--line);border-radius:6px;padding:10px;min-height:76px;font-size:15px}
+.slot b{display:block;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.form div{display:grid;gap:6px;align-content:start}
+.form .hint{font-size:14px;color:var(--muted)}
+.out{white-space:pre-wrap;font-size:16px;line-height:1.75;background:var(--vsoft);border-radius:6px;padding:14px 16px;color:var(--ink)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--violet);transition:width .3s}
+.q{display:grid;gap:10px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+details ol{display:grid;gap:10px;padding-left:22px}
+.note{font-size:14px;color:var(--muted)}
+footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
+@media(max-width:600px){.match{grid-template-columns:minmax(0,1fr) 28px}.match select{grid-column:1/2}.match .sw{grid-column:1/-1}table{font-size:14px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>Du prompt linéaire au prompt structuré</h1>
+  <p class="lead">Vous allez tester vous-même les limites d'une question posée d'un seul trait, puis apprendre à la découper en morceaux que vous choisissez. À chaque étape, on vous pose une question avant de vous donner la réponse.</p>
+  <div class="demo" aria-label="La même demande, avant et après segmentation">
+    <p class="lbl">Prompt linéaire</p>
+    <p class="flat">Explique-moi ce qu'est l'intelligence artificielle.</p>
+    <p class="lbl">Prompt segmenté</p>
+    <p class="seg" id="heroSeg"><mark class="k-act">Explique-moi</mark> ce qu'est <mark class="k-suj">l'intelligence artificielle</mark> <mark class="k-ang">sous l'angle</mark> de son <mark class="k-ax1">fonctionnement</mark>, <mark class="k-ax2">ses applications</mark> dans la <mark class="k-per">vie quotidienne</mark>, et <mark class="k-per">les défis éthiques</mark> qu'elle pose.</p>
+  </div>
+  <nav aria-label="Étapes">
+    <a href="#depart">Le point de départ</a><a href="#lecteurs">Trois lecteurs</a><a href="#iteratif">Les relances</a><a href="#segmenter">Segmenter</a><a href="#piliers">Les 3 piliers</a><a href="#dimensions">Les 3 dimensions</a><a href="#raisonner">Faire raisonner</a><a href="#atelier">Votre prompt</a><a href="#quiz">Quiz</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section id="depart">
+  <div class="head"><p class="step">Étape 1 · Le point de départ</p><h2>Qu'est-ce que Claude sait de vous ?</h2>
+  <p>Voici un prompt linéaire : une seule phrase, un seul sujet, aucune précision. Avant de l'envoyer, regardez ce qu'il dit vraiment.</p></div>
+  <div class="card">
+    <p class="prompt">Explique-moi ce qu'est l'intelligence artificielle.</p>
+    <p class="ask">Pour chaque question, ce prompt donne-t-il la réponse, ou Claude devra-t-il deviner ?</p>
+    <div id="q1"></div>
+    <div class="fb" id="q1fb"></div>
+  </div>
+</section>
+
+<section id="lecteurs">
+  <div class="head"><p class="step">Étape 2 · Trois lecteurs, une seule réponse</p><h2>La même question n'attend pas la même réponse</h2>
+  <p>Trois personnes envoient exactement ce prompt. Claude leur renvoie la même réponse moyenne, faute de savoir qui parle.</p></div>
+  <div class="card">
+    <p class="sample">« L'intelligence artificielle désigne un ensemble de techniques qui permettent à des machines d'imiter certaines capacités humaines, comme comprendre le langage, reconnaître des images ou prendre des décisions. Elle repose notamment sur l'apprentissage automatique… »</p>
+    <p class="note">Extrait de réponse générique écrit pour l'exercice.</p>
+    <p class="ask">Cette réponse convient-elle à chacun ?</p>
+    <div class="grid3" id="q2"></div>
+    <div class="fb" id="q2fb"></div>
+  </div>
+</section>
+
+<section id="iteratif">
+  <div class="head"><p class="step">Étape 3 · Le prompt itératif</p><h2>Corriger après coup, relance après relance</h2>
+  <p>Le réflexe naturel : envoyer, lire, corriger. C'est le prompt itératif. Faites défiler la conversation de Marc, dirigeant de PME.</p></div>
+  <div class="card">
+    <div class="meter"><span id="cEx">1 échange</span><span id="cCor">0 correction</span></div>
+    <div class="chat" id="chat"></div>
+    <button class="btn main" id="next">Relance suivante</button>
+    <div id="q3" hidden>
+      <p class="ask">Sur les 4 relances de Marc, combien auraient pu être écrites dès le premier message ?</p>
+      <div class="opts" id="q3o"></div>
+    </div>
+    <div class="fb" id="q3fb"></div>
+  </div>
+  <p class="take" id="take3" hidden style="margin-top:18px">Ce que vous savez <b>avant</b>, écrivez-le dans le premier prompt. Ce que vous découvrez <b>en lisant</b>, relancez-le. L'itératif sert à explorer, pas à rattraper un oubli.</p>
+</section>
+
+<section id="segmenter">
+  <div class="head"><p class="step">Étape 4 · Segmenter</p><h2>Découper la demande en morceaux de couleur</h2>
+  <p>Une requête multidimensionnelle se lit comme une phrase passée au surligneur : chaque couleur est un réglage que vous pouvez changer sans toucher au reste.</p></div>
+  <div class="card">
+    <p class="prompt" id="segP"></p>
+    <p class="ask">À quoi sert chaque couleur ? Associez-la à son rôle.</p>
+    <div class="match" id="q4"></div>
+    <button class="btn main" id="q4b">Vérifier</button>
+    <div class="fb" id="q4fb"></div>
+  </div>
+  <div class="card">
+    <h3>La table de mixage</h3>
+    <p>Changez un segment, gardez la variante, recommencez. Tester plusieurs variantes d'un même prompt pour garder la meilleure, c'est le <b>benchmarking de prompts</b>.</p>
+    <div class="mix" id="mix"></div>
+    <p class="prompt" id="mixOut"></p>
+    <button class="btn main" id="keep">Garder cette variante</button>
+    <div class="fb" id="mixfb"></div>
+    <ol class="hist" id="hist"></ol>
+  </div>
+  <p class="take" style="margin-top:18px">Ne changez <b>qu'un segment à la fois</b>. Si vous en changez deux, vous ne saurez pas lequel a amélioré la réponse.</p>
+</section>
+
+<section id="piliers">
+  <div class="head"><p class="step">Étape 5 · Les 3 piliers</p><h2>Clarté, contexte, cadrage</h2>
+  <p>Le modèle n'a pas d'intuition : il ne sait que ce que vous écrivez. Trois piliers couvrent ce qu'il doit savoir. Triez les morceaux de ce prompt de community manager.</p></div>
+  <div class="card">
+    <p class="ask">Chaque fragment relève de quel pilier ?</p>
+    <div id="q5"></div>
+    <div class="fb" id="q5fb"></div>
+  </div>
+  <div class="card">
+    <h3>Le lien avec les 5 composants de la leçon 1.1</h3>
+    <p>Ce ne sont pas deux méthodes concurrentes : les 3 piliers regroupent les 5 composants.</p>
+    <table><thead><tr><th>Pilier</th><th>Composants</th><th>Question à se poser</th></tr></thead><tbody>
+      <tr><td>Clarté</td><td>Tâche</td><td>Qu'est-ce que je demande, exactement ?</td></tr>
+      <tr><td>Contexte</td><td>Rôle, contexte</td><td>Qui parle, à qui, pour quel objectif ?</td></tr>
+      <tr><td>Cadrage</td><td>Format, contraintes</td><td>Sous quelle forme, avec quelles limites ?</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="dimensions">
+  <div class="head"><p class="step">Étape 6 · Les 3 dimensions</p><h2>Ce qui donne une voix, une forme et une profondeur</h2>
+  <p>Un prompt clair peut encore produire un texte plat. Cochez les dimensions pour voir le prompt grandir, et ce qui manque quand l'une est absente.</p></div>
+  <div class="card">
+    <div class="tog" id="tog"></div>
+    <p class="prompt" id="dimOut"></p>
+    <ul class="sym" id="sym"></ul>
+    <p class="note">« Système 2 » : la pensée lente et réfléchie, par opposition aux réflexes rapides (Système 1). Dans un prompt, cela veut dire : prends le temps d'expliquer ton raisonnement.</p>
+  </div>
+</section>
+
+<section id="raisonner">
+  <div class="head"><p class="step">Étape 7 · Faire raisonner</p><h2>Décomposer, résoudre, vérifier, synthétiser</h2>
+  <p>Pour un problème complexe, on peut structurer non seulement la demande, mais la façon de raisonner. Remettez les quatre temps dans l'ordre en cliquant dessus.</p></div>
+  <div class="card">
+    <div class="order" id="pool"></div>
+    <div class="slot" id="slots"></div>
+    <div class="opts"><button class="btn" id="rst">Recommencer</button></div>
+    <div class="fb" id="q7fb"></div>
+  </div>
+  <div class="card">
+    <h3>Le prompt, en version prudente</h3>
+    <p class="out" id="reasonP">Pour ce problème :
+1. DÉCOMPOSE-le en sous-questions.
+2. RÉSOUS chaque sous-question et indique ce qui est certain, probable ou à vérifier.
+3. VÉRIFIE la logique, les faits, les oublis et les biais de chaque réponse.
+4. SYNTHÉTISE en t'appuyant d'abord sur les points les plus sûrs, et liste à la fin ce que je dois vérifier moi-même.</p>
+    <div class="opts"><button class="btn" data-copy="reasonP">Copier</button></div>
+    <div class="fb n">Le support propose un score de confiance de 0,0 à 1,0. Attention : ce chiffre est du texte produit par le modèle, pas une mesure calculée. Il aide à repérer quoi vérifier, il ne prouve rien. D'où la formulation « certain, probable, à vérifier », plus honnête. Pour aller plus loin : la boucle de vérification (produire, vérifier, corriger, revérifier, 3 tours au plus).</div>
+  </div>
+</section>
+
+<section id="atelier">
+  <div class="head"><p class="step">Étape 8 · Votre prompt</p><h2>Transformez votre question en prompt segmenté</h2>
+  <p>Partez d'une vraie demande de votre travail. Répondez aux questions une par une : le prompt se construit à mesure. Un exemple est déjà rempli, effacez-le pour écrire le vôtre.</p></div>
+  <div class="card">
+    <div class="form" id="form"></div>
+    <div><p style="font-weight:700;color:var(--ink)" id="left"></p><div class="bar"><i id="barI"></i></div></div>
+    <p class="out" id="built"></p>
+    <div class="opts"><button class="btn main" data-copy="built">Copier le prompt</button><button class="btn" id="clear">Tout effacer</button><button class="btn" id="ex">Remettre l'exemple</button></div>
+    <div class="fb" id="copyfb"></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="head"><p class="step">Pour finir</p><h2>Cinq questions pour vérifier</h2></div>
+  <div class="card" id="q9"></div>
+</section>
+
+<section id="formateur">
+  <details>
+    <summary>Note pour le formateur : points corrigés par rapport aux supports d'origine</summary>
+    <ol>
+      <li><b>« Prompt en séquence ou prompt chaining »</b> est défini comme « une seule entrée qui contient plusieurs instructions ». C'est contradictoire : le prompt chaining enchaîne plusieurs prompts, la réponse de l'un servant d'entrée au suivant. Une seule entrée à plusieurs étapes est un prompt multi-étapes. La page garde cette distinction (question 5 du quiz).</li>
+      <li><b>Numérotation incohérente</b> : le schéma ordonne simple, structuré, séquentiel, itératif ; le texte ordonne simple, séquence, itératif, structuré, et les exemples du point 3 sont numérotés 4.1 à 4.3.</li>
+      <li><b>Score de confiance 0,0 à 1,0</b> : présenté comme une mesure, ce n'en est pas une (voir étape 7).</li>
+      <li><b>Trois grilles sans lien</b> : 3 piliers, 3 dimensions et 5 composants de la leçon 1.1 coexistent. La page les relie explicitement (étapes 5 et 6).</li>
+      <li><b>Code couleur</b> : le support demande à l'apprenant de définir chaque couleur sans donner la clé. Celle de l'étape 4 est notre lecture, à valider. La consigne « Vert et Bleu UNIQUEMENT » est ambiguë : la diapositive a deux verts.</li>
+      <li><b>Coquille</b> : « Définit ce qu'est chaque couleur souligné » → « Définis ce que représente chaque couleur surlignée ».</li>
+      <li><b>Tutoiement et vouvoiement mélangés</b> dans les exemples (« Listez », « Vous êtes » / « Explique-moi », « Tu es ») : sans effet sur le résultat, mais à harmoniser.</li>
+    </ol>
+  </details>
+</section>
+</main>
+<footer class="wrap">D'après les supports « Les prompts » fournis pour la formation, reformulés et corrigés. Exemples fictifs.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fb=(el,cls,html)=>{el.className='fb '+cls;el.innerHTML=html};
+
+/* hero */
+const hs=$('heroSeg');setTimeout(()=>hs.classList.add('go'),400);
+
+/* étape 1 */
+const Q1=['Qui pose la question ?','Pour qui est la réponse ?','Ce que vous ferez de la réponse','La longueur attendue',"L'angle qui vous intéresse",'Le ton'];
+const a1={};
+$('q1').innerHTML=Q1.map((q,i)=>`<div class="row"><span>${q}</span><div class="opts"><button class="btn" data-i="${i}" data-v="dit">Le prompt le dit</button><button class="btn" data-i="${i}" data-v="devine">Claude devine</button></div></div>`).join('');
+$('q1').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=b.dataset.i;a1[i]=b.dataset.v;
+  b.parentNode.querySelectorAll('button').forEach(x=>{x.className='btn';x.setAttribute('aria-pressed','false')});
+  b.className='btn '+(b.dataset.v==='devine'?'ok':'no');b.setAttribute('aria-pressed','true');
+  const n=Object.keys(a1).length,wrong=Object.values(a1).filter(v=>v==='dit').length;
+  if(b.dataset.v==='dit')fb($('q1fb'),'r','Relisez la phrase : où est-ce écrit ? « Explique-moi ce qu\'est l\'intelligence artificielle » ne dit rien de cela.');
+  else if(n<Q1.length)fb($('q1fb'),'g',`Exact, Claude devra le deviner. Encore ${Q1.length-n} question${Q1.length-n>1?'s':''}.`);
+  if(n===Q1.length&&!wrong)fb($('q1fb'),'g','<b>6 décisions sur 6 sont laissées à Claude.</b> Il va donc viser un lecteur moyen, une longueur moyenne, un angle moyen. La réponse sera correcte, mais rarement celle dont vous avez besoin. C\'est la limite du prompt linéaire : il pose le sujet, pas la demande.');
+});
+
+/* étape 2 */
+const P2=[
+ {n:'Inès, 16 ans',w:'prépare un exposé de 5 minutes pour sa classe',ok:'en partie',why:'Le niveau est à peu près bon, mais il lui faut des exemples parlants et un plan en 3 parties pour l\'oral.'},
+ {n:'Marc, dirigeant de PME',w:'se demande s\'il doit former ses 20 salariés',ok:'non',why:'Il veut des usages concrets pour son entreprise, des coûts et des risques. La définition ne l\'aide pas à décider.'},
+ {n:'Léa, développeuse',w:'veut comprendre comment un modèle apprend',ok:'non',why:'C\'est trop vague pour elle : elle attend le fonctionnement technique (données, entraînement, réseau de neurones).'}];
+const a2={};
+$('q2').innerHTML=P2.map((p,i)=>`<div class="persona"><h3>${p.n}</h3><small>${p.w}</small><div class="opts">${['oui','en partie','non'].map(v=>`<button class="btn" data-i="${i}" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><p class="fb" id="p2_${i}"></p></div>`).join('');
+$('q2').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const p=P2[b.dataset.i];a2[b.dataset.i]=1;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  fb($('p2_'+b.dataset.i),b.dataset.v===p.ok?'g':'n',(b.dataset.v===p.ok?'D\'accord avec vous. ':'Notre avis : '+p.ok+'. ')+p.why);
+  if(Object.keys(a2).length===3)fb($('q2fb'),'g','<b>Une question linéaire n\'a qu\'une dimension : le sujet.</b> Ce qui distingue Inès, Marc et Léa, c\'est le public, l\'objectif et l\'angle. Aucun n\'est dans le prompt. Question pour vous : dans vos derniers prompts, lequel de ces trois éléments oubliez-vous le plus ?');
+});
+
+/* étape 3 */
+const T=[['me','Explique-moi ce qu\'est l\'intelligence artificielle.'],['ai','Une définition générale de 400 mots, histoire et apprentissage automatique compris.'],
+ ['me','Plus court, je n\'ai pas le temps de tout lire.'],['ai','La même définition, en 150 mots.'],
+ ['me','Je dirige une PME de 20 personnes, c\'est pour savoir si ça vaut le coup.'],['ai','Un paragraphe sur l\'intérêt de l\'IA pour les entreprises, encore assez général.'],
+ ['me','Donne-moi plutôt des usages concrets pour une entreprise comme la mienne.'],['ai','Cinq usages : rédaction, service client, tri de documents, compta, recrutement.'],
+ ['me','Et quels risques pour mes données clients ?'],['ai','Les points de vigilance : confidentialité, RGPD, choix des outils.']];
+let t=0;
+const showT=()=>{
+  $('chat').innerHTML=T.slice(0,t+2).map(([w,s])=>`<p class="bub ${w}"><em>${w==='me'?'Marc':'Claude (résumé de la réponse)'}</em>${esc(s)}</p>`).join('');
+  const ex=t/2+1,co=t/2;$('cEx').textContent=ex+' échange'+(ex>1?'s':'');$('cCor').textContent=co+' correction'+(co>1?'s':'');
+  if(t+2>=T.length){$('next').hidden=true;$('q3').hidden=false}
+};
+showT();
+$('next').onclick=()=>{t+=2;showT()};
+const O3=[['0','Aucune'],['3','Trois'],['4','Toutes les quatre']];
+$('q3o').innerHTML=O3.map(([v,l])=>`<button class="btn" data-v="${v}">${l}</button>`).join('');
+$('q3o').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  $('q3o').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  const msg='<b>Trois.</b> La longueur, son métier et son besoin d\'usages concrets, Marc les connaissait avant d\'écrire. Trois allers-retours perdus. La quatrième relance, sur les risques, est née en lisant la réponse : c\'est le bon usage de l\'itératif, approfondir ce qu\'on découvre.';
+  fb($('q3fb'),b.dataset.v==='3'?'g':'n',(b.dataset.v==='3'?'':'Pas tout à fait. ')+msg);$('take3').hidden=false;
+});
+
+/* étape 4 */
+const K=[['act','Explique-moi'],['suj',"l'intelligence artificielle"],['ang',"sous l'angle"],['ax1','fonctionnement'],['ax2','ses applications'],['per','vie quotidienne · les défis éthiques']];
+const ROLES={act:"L'action demandée (le verbe)",suj:'Le sujet',ang:"L'annonce de l'angle choisi",ax1:'Premier axe : comment ça marche',ax2:'Deuxième axe : à quoi ça sert',per:'Le terrain et les limites à couvrir'};
+const NAMES={act:'Vert clair',suj:'Jaune',ang:'Bleu',ax1:'Vert foncé',ax2:'Violet',per:'Rose'};
+$('segP').innerHTML=$('heroSeg').innerHTML;
+const shuffled=Object.keys(ROLES).sort((a,b)=>ROLES[a].length%3-ROLES[b].length%3||a.localeCompare(b));
+$('q4').innerHTML=K.map(([k,s])=>`<span><mark class="k-${k}">${NAMES[k]}</mark> <span class="note">${esc(s)}</span></span><select id="m_${k}" aria-label="Rôle de la couleur ${NAMES[k]}"><option value="">Choisir…</option>${shuffled.map(r=>`<option value="${r}">${ROLES[r]}</option>`).join('')}</select><span id="s_${k}" aria-live="polite"></span>`).join('');
+$('q4b').onclick=()=>{
+  let ok=0;K.forEach(([k])=>{const g=$('m_'+k).value===k;ok+=g;$('s_'+k).textContent=$('m_'+k).value?(g?'✓':'✗'):'';$('s_'+k).style.color=g?'var(--good)':'var(--bad)'});
+  fb($('q4fb'),ok===6?'g':'n',ok===6?'<b>6 sur 6.</b> Vous lisez maintenant ce prompt comme une suite de réglages : une action, un sujet, deux axes, un terrain. Chacun peut changer sans réécrire le reste.':`${ok} sur 6. Indice : le bleu ne dit pas quoi regarder, il annonce qu'on va choisir un point de vue. Les deux verts et le violet ne jouent pas le même rôle.`);
+};
+const MIX={act:['Explique-moi','Résume-moi','Compare pour moi','Critique',"Vulgarise pour un enfant de 10 ans"],ax1:['son fonctionnement','son histoire','son coût'],ax2:['ses applications','ses limites','son effet sur l\'emploi'],per:['dans la vie quotidienne','dans une PME','dans l\'enseignement']};
+const LBL={act:'Action (vert clair)',ax1:'Premier axe (vert foncé)',ax2:'Deuxième axe (violet)',per:'Terrain (rose)'};
+$('mix').innerHTML=Object.keys(MIX).map(k=>`<div><label for="x_${k}">${LBL[k]}</label><select id="x_${k}">${MIX[k].map(v=>`<option>${esc(v)}</option>`).join('')}</select></div>`).join('');
+const cur=()=>Object.fromEntries(Object.keys(MIX).map(k=>[k,$('x_'+k).value]));
+const render=v=>`<mark class="k-act">${esc(v.act)}</mark> <mark class="k-suj">l'intelligence artificielle</mark> <mark class="k-ang">sous l'angle de</mark> <mark class="k-ax1">${esc(v.ax1)}</mark> et de <mark class="k-ax2">${esc(v.ax2)}</mark>, <mark class="k-per">${esc(v.per)}</mark>.`;
+const kept=[];
+const upd=()=>{$('mixOut').innerHTML=render(cur())};
+$('mix').addEventListener('change',upd);upd();
+$('keep').onclick=()=>{
+  const v=cur(),last=kept[kept.length-1];
+  if(last){const diff=Object.keys(v).filter(k=>v[k]!==last[k]);
+    if(!diff.length){fb($('mixfb'),'n','Cette variante est identique à la précédente : changez un segment.');return}
+    if(diff.length>1)fb($('mixfb'),'n',`Vous avez changé ${diff.length} segments d'un coup. Si cette version donne une meilleure réponse, impossible de savoir lequel a fait la différence.`);
+    else fb($('mixfb'),'g','Un seul segment changé : vous pourrez comparer les deux réponses et attribuer l\'écart à ce segment.');}
+  else fb($('mixfb'),'g','Première variante gardée. Changez maintenant un seul segment.');
+  kept.push(v);$('hist').innerHTML=kept.map(x=>`<li>${render(x)}</li>`).join('');
+  if(kept.length===5)fb($('mixfb'),'g','<b>Cinq variantes, comme dans l\'exercice du support.</b> Testez-les dans Claude, une par conversation, et gardez celle qui répond le mieux à votre besoin.');
+};
+
+/* étape 5 */
+const F=[['Tu es community manager pour une école du digital.','ctx','Le rôle et la situation : c\'est du contexte.'],
+ ['Ton audience : des jeunes de 18 à 25 ans.','ctx','La cible fait partie du contexte : l\'IA raisonne mieux quand elle sait à qui elle parle.'],
+ ['Objectif : promouvoir une masterclass sur le marketing d\'influence.','ctx','L\'objectif est du contexte : il dit pourquoi on écrit.'],
+ ['Crée une légende Instagram','cla','La tâche, explicite et sans ambiguïté : c\'est la clarté.'],
+ ['avec 2 émojis et un appel à l\'action,','cad','Des règles de forme : c\'est du cadrage.'],
+ ['en 60 mots maximum, ton enthousiaste mais pas familier.','cad','Longueur et ton : du cadrage. Cadrer, c\'est réduire la marge d\'interprétation.']];
+const PIL={cla:'Clarté',ctx:'Contexte',cad:'Cadrage'};
+$('q5').innerHTML=F.map(([f],i)=>`<div class="row"><span>« ${esc(f)} »</span><div class="opts">${Object.keys(PIL).map(p=>`<button class="btn" data-i="${i}" data-p="${p}">${PIL[p]}</button>`).join('')}</div></div>`).join('');
+const a5={};
+$('q5').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const [,p,why]=F[b.dataset.i],g=b.dataset.p===p;a5[b.dataset.i]=g;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.className='btn');b.className='btn '+(g?'ok':'no');
+  const done=Object.keys(a5).length,good=Object.values(a5).filter(Boolean).length;
+  fb($('q5fb'),g?'g':'r',(g?'Oui. ':'Plutôt : '+PIL[p]+'. ')+why+(done===F.length?` <b>${good}/${F.length} bien placés.</b> Remarquez la proportion : la moitié du prompt est du contexte. C'est souvent ce qui manque le plus.`:''));
+});
+
+/* étape 6 */
+const BASE='Donne-moi des conseils pour préparer l\'entretien annuel d\'un collaborateur.';
+const D=[['nar','Narrative','Écris comme un manager expérimenté qui parle à un collègue, avec des phrases courtes et directes.','Sans narrative : texte froid, robotique, qu\'on ne lit pas jusqu\'au bout.'],
+ ['tec','Technique','Structure ta réponse en 3 parties : avant (50 mots), pendant (100 mots), après (50 mots).','Sans technique : texte verbeux, flou, difficile à appliquer.'],
+ ['cog','Cognitive','Raisonne en mode Système 2 : explique le pourquoi derrière chaque conseil, avec nuance.','Sans cognitive : conseils convenus, sans angle, qu\'on trouve partout.']];
+$('tog').innerHTML=D.map(([k,n])=>`<label><input type="checkbox" id="d_${k}"> ${n}</label>`).join('');
+const updD=()=>{
+  const on=D.filter(([k])=>$('d_'+k).checked);
+  $('dimOut').textContent=[BASE,...on.map(d=>d[2])].join(' ');
+  $('sym').innerHTML=D.map(d=>$('d_'+d[0]).checked?`<li class="okk">${d[1]} : présente.</li>`:`<li>${d[3]}</li>`).join('');
+};
+$('tog').addEventListener('change',updD);updD();
+
+/* étape 7 */
+const R=[['Décomposer','découper en sous-problèmes'],['Résoudre','traiter chacun en disant ce qui est sûr ou non'],['Vérifier','contrôler logique, faits, oublis, biais'],['Synthétiser','assembler en partant du plus sûr']];
+let picked=[];
+const mix7=[2,0,3,1];
+const draw7=()=>{
+  $('pool').innerHTML=mix7.filter(i=>!picked.includes(i)).map(i=>`<button class="btn" data-i="${i}">${R[i][0]}</button>`).join('');
+  $('slots').innerHTML=R.map((_,n)=>{const i=picked[n];return`<div>${i===undefined?'<span class="note">Temps '+(n+1)+'</span>':`<b>${R[i][0]}</b>${R[i][1]}`}</div>`}).join('');
+  if(picked.length===4){const ok=picked.every((v,n)=>v===n);
+    fb($('q7fb'),ok?'g':'r',ok?'<b>Le bon ordre.</b> On vérifie avant de synthétiser : sinon une erreur d\'une sous-partie se retrouve dans la conclusion sans que personne ne la voie.':'Pas encore. Demandez-vous : peut-on résoudre avant d\'avoir découpé ? Peut-on conclure avant d\'avoir vérifié ?')}
+  else $('q7fb').textContent='';
+};
+$('pool').addEventListener('click',e=>{const b=e.target.closest('button');if(b){picked.push(+b.dataset.i);draw7()}});
+$('rst').onclick=()=>{picked=[];draw7()};draw7();
+
+/* étape 8 */
+const FIELDS=[
+ ['dep','Votre question de départ','Telle que vous l\'écririez sans réfléchir.','Écris un mail de relance pour un devis.'],
+ ['role','Qui doit répondre ?','Rôle : « Tu es… »','Tu es commercial dans une agence web.'],
+ ['pub','Pour qui ?','Le lecteur final de la réponse.','Le destinataire est la gérante d\'une boulangerie, sans réponse à notre devis de site vitrine depuis 15 jours.'],
+ ['obj','Pour obtenir quoi ?','L\'objectif concret.','Objectif : obtenir un rendez-vous téléphonique de 15 minutes cette semaine.'],
+ ['ax','Quels axes couvrir ?','Les segments à traiter, séparés par des virgules.','rappeler le bénéfice principal du site, lever le doute sur le prix, proposer deux créneaux'],
+ ['fmt','Sous quelle forme ?','Format et longueur.','Format : un mail de 120 mots maximum, avec un objet.'],
+ ['ton','Avec quel ton ?','Narrative.','Ton : cordial et direct, sans relance insistante.'],
+ ['ver','Comment vérifier ?','Ce que Claude doit contrôler ou signaler.','Avant de répondre, vérifie que le mail ne promet rien qui ne figure pas dans le devis, et signale ce qui est à confirmer.']];
+let st;try{st=JSON.parse(localStorage.getItem('plp-atelier'))}catch(e){}
+if(!st)st=Object.fromEntries(FIELDS.map(f=>[f[0],f[3]]));
+$('form').innerHTML=FIELDS.map(([k,l,h])=>`<div><label for="f_${k}">${l}</label><span class="hint">${h}</span><textarea id="f_${k}"></textarea></div>`).join('');
+const fill=()=>FIELDS.forEach(([k])=>{$('f_'+k).value=st[k]||''});
+const build=()=>{
+  FIELDS.forEach(([k])=>{st[k]=$('f_'+k).value.trim()});
+  try{localStorage.setItem('plp-atelier',JSON.stringify(st))}catch(e){}
+  const parts=[st.role,st.pub,st.obj,st.dep&&('Tâche : '+st.dep.replace(/\.$/,'')+'.'),st.ax&&('Traite ces points : '+st.ax.replace(/\.$/,'')+'.'),st.fmt,st.ton,st.ver].filter(Boolean);
+  $('built').textContent=parts.length?parts.join('\n'):'Votre prompt apparaîtra ici.';
+  const miss=FIELDS.slice(1).filter(([k])=>!st[k]).length,tot=FIELDS.length-1;
+  $('left').textContent=miss?`Décisions encore laissées à Claude : ${miss} sur ${tot}`:'Aucune décision laissée au hasard : relisez, puis testez.';
+  $('barI').style.width=((tot-miss)/tot*100)+'%';
+};
+$('form').addEventListener('input',build);
+$('clear').onclick=()=>{FIELDS.forEach(([k])=>st[k]='');fill();build()};
+$('ex').onclick=()=>{FIELDS.forEach(f=>st[f[0]]=f[3]);fill();build()};
+fill();build();
+
+/* copie */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const txt=$(b.dataset.copy).textContent,out=b.dataset.copy==='built'?$('copyfb'):null;
+  navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copié';setTimeout(()=>b.textContent=b.dataset.copy==='built'?'Copier le prompt':'Copier',1500)})
+  .catch(()=>{const r=document.createRange();r.selectNodeContents($(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);if(out)fb(out,'n','Copie bloquée par le navigateur : le texte est sélectionné, faites Cmd+C ou Ctrl+C.')});
+});
+
+/* quiz */
+const QZ=[
+ ['Quand le prompt itératif est-il le bon choix ?',['Pour donner au fur et à mesure le public et la longueur','Pour approfondir ce qu\'on découvre en lisant la réponse','Toujours : c\'est plus rapide'],1,'Ce qu\'on sait avant va dans le premier prompt ; les relances servent à explorer.'],
+ ['Pourquoi ne changer qu\'un segment à la fois quand on teste des variantes ?',['Pour savoir lequel produit la différence','Parce que Claude refuse plusieurs changements','Pour économiser des tokens'],0,'C\'est le principe du benchmarking : une variable à la fois.'],
+ ['« En 5 lignes, au ton optimiste » relève de quel pilier ?',['Clarté','Contexte','Cadrage'],2,'Forme, ton, longueur : du cadrage.'],
+ ['Un score de confiance de 0,8 donné par le modèle, c\'est :',['Une probabilité calculée et fiable','Un signal qui indique quoi vérifier','Une garantie que la réponse est vraie'],1,'C\'est du texte produit par le modèle : utile pour repérer les points fragiles, jamais une preuve.'],
+ ['« Liste les causes, puis les conséquences, puis les solutions », en un seul message, c\'est :',['Du prompt chaining','Un prompt multi-étapes en une seule demande','Un prompt itératif'],1,'Le chaining enchaîne plusieurs prompts, la réponse de l\'un nourrissant le suivant. Ici tout est dans un seul message.']];
+$('q9').innerHTML=QZ.map(([q,o],i)=>`<div class="q"><h3>${i+1}. ${q}</h3><div class="opts">${o.map((x,j)=>`<button class="btn" data-q="${i}" data-j="${j}">${x}</button>`).join('')}</div><p class="fb" id="qz_${i}"></p></div>`).join('');
+$('q9').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const [, ,c,why]=QZ[b.dataset.q],g=+b.dataset.j===c;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.className='btn');b.className='btn '+(g?'ok':'no');
+  fb($('qz_'+b.dataset.q),g?'g':'r',(g?'Juste. ':'Non. ')+why);
+});
+}
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;font:700 14px system-ui,sans-serif;background:#001662;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(20,23,43,.10)">← Menu</a>
+</body>
+</html>
