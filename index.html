@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formation IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f7f8fb;--surface:#fff;--ink:#151a33;--muted:#5b6180;--line:#e2e5ef;--navy:#0f2a7a;--lime:#dcff1f;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1224;--surface:#181c33;--ink:#eef0f8;--muted:#a2a8c6;--line:#2b3052;--navy:#a9bfff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 16px 64px;display:grid;gap:40px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;color:var(--navy)}
+h1 mark{background:var(--lime);color:#151a33;padding:0 .12em}
+h2{font-weight:600;font-size:22px;display:flex;gap:10px;align-items:baseline}
+h2 span{font-size:14px;color:var(--muted);font-family:var(--body);font-weight:500}
+.lede{color:var(--muted);max-width:62ch;margin:10px 0 0;font-size:18px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{color:var(--ink);text-decoration:none;font-weight:600;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px}
+nav.toc a:hover{border-color:var(--ink)}
+section{display:grid;gap:14px;scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card:focus-visible,nav.toc a:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.card b{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2}
+.card span{font-size:14px;color:var(--muted)}
+.type{justify-self:start;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:#151a33;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.note{color:var(--muted);max-width:70ch;margin:0;font-size:15px}
+.debutant{background:#0f2a7a;color:#fff;border-radius:20px;padding:24px 22px;gap:16px}
+.debutant h2{color:#fff}
+.debutant h2 span{color:#c9d3f5}
+.debutant .intro{margin:0;color:#dde4fb;max-width:62ch}
+.debutant .card{border-color:transparent;color:var(--ink)}
+.debutant .card:hover{border-color:var(--lime)}
+.debutant .card:focus-visible{outline-color:var(--lime)}
+.toc a.deb{background:var(--lime);color:#151a33;border-color:var(--lime)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Formation <mark>IA</mark></h1>
+    <p class="lede">Infographies et fiches pratiques pour utiliser l'IA au travail en toute sécurité.</p>
+  </header>
+
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#confidentialite">1. Confidentialité des données</a>
+  </nav>
+
+  <section id="confidentialite">
+    <h2>1. Confidentialité des données <span>2 pages</span></h2>
+    <div class="grid">
+      <a class="card" href="confidentialite-donnees-ia.html"><span class="type">Infographie</span><b>Garantir la confidentialité des données professionnelles avec l'IA</b><span>Cloud de l'entreprise, prestataire ou poste local : qu'est-ce qui quitte votre poste, et qui peut le lire ?</span></a>
+      <a class="card" href="anonymiser-texte-avant-ia.html"><span class="type">Fiche pratique</span><b>Anonymiser un texte avant de le confier à une IA</b><span>3 réflexes (remplacer, rendre vague, supprimer), un tableau « Je vois… je fais… », une check-list et un exercice corrigé.</span></a>
+    </div>
+  </section>
+</div>
+</body>
+</html>

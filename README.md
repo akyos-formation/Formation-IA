@@ -3,3 +3,5 @@
 Supports de la formation IA d'Akyos Formation.
 
 - `confidentialite-donnees-ia.html` : infographie « Garantir la confidentialité des données professionnelles avec l'IA »
+- `anonymiser-texte-avant-ia.html` : fiche pratique « Anonymiser un texte avant de le confier à une IA »
+- `index.html` : menu des modules

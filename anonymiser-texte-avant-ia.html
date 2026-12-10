@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonymiser un texte avant de l'envoyer à une IA</title>
+<style>
+  :root{
+    --navy:#001662; --navy-soft:#e9ebf5; --red:#c0392b; --red-soft:#fdecea;
+    --green:#1e7d4f; --green-soft:#e6f4ec; --amber:#9a6700; --amber-soft:#fff5d6;
+    --bg:#f7f7f4; --card:#fff; --ink:#1d1d1f; --muted:#5b5f6b; --line:#e3e3df;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+  header{border-left:6px solid var(--navy);padding-left:20px;margin-bottom:40px}
+  h1{color:var(--navy);font-size:2.2rem;margin:0 0 8px}
+  h2{color:var(--navy);font-size:1.5rem;margin:56px 0 8px}
+  h3{margin:0 0 6px;font-size:1.15rem}
+  .lead{font-size:1.15rem;color:var(--muted);margin:0}
+  .step-tag{display:inline-block;background:var(--navy);color:#fff;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:99px;margin-bottom:8px;letter-spacing:.03em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .why{background:var(--navy);color:#fff;border:none}
+  .why h3{color:#fff}
+  .why p{margin:0;opacity:.92}
+  .big{font-size:2rem;line-height:1;margin-bottom:10px}
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:14px}
+  .before,.after{padding:10px 12px;border-radius:8px;font-size:.95rem}
+  .before{background:var(--red-soft);border:1px solid #f3c4bf}
+  .after{background:var(--green-soft);border:1px solid #bfe2cd}
+  .arrow{color:var(--muted);font-weight:700}
+  .label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .reflex{border-top:5px solid var(--navy)}
+  .reflex .num{font-size:.85rem;color:var(--muted);font-weight:600}
+  .when{font-size:.92rem;color:var(--muted);margin:6px 0 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--navy-soft);color:var(--navy);font-size:.9rem}
+  tr:last-child td{border-bottom:none}
+  code,.tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--navy-soft);color:var(--navy);padding:1px 6px;border-radius:5px}
+  .warn{background:var(--amber-soft);border:1px solid #f0d98a;border-radius:12px;padding:16px 20px;margin-top:16px}
+  .warn strong{color:var(--amber)}
+  ol.check{counter-reset:c;list-style:none;padding:0;margin:0}
+  ol.check li{counter-increment:c;position:relative;padding:12px 12px 12px 52px;border-bottom:1px dashed var(--line)}
+  ol.check li:last-child{border-bottom:none}
+  ol.check li::before{content:counter(c);position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+  .exo{background:var(--card);border:2px dashed var(--navy);border-radius:14px;padding:22px 24px}
+  .exo blockquote{margin:12px 0;padding:14px 18px;background:var(--red-soft);border-radius:8px;font-style:italic}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-weight:600;color:var(--navy)}
+  details .after{margin-top:12px;font-style:italic}
+  .muted{color:var(--muted)}
+  .advanced{opacity:.95}
+  .advanced .card{background:#fbfbfa}
+  footer{margin-top:56px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:600px){.ba{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+  @media print{body{background:#fff}.wrap{padding:0}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Anonymiser un texte avant de le confier à une IA</h1>
+  <p class="lead">3 réflexes simples pour protéger les personnes, sans casser le sens de votre texte.</p>
+</header>
+
+<!-- 3. LES 3 RÉFLEXES -->
+<span class="step-tag">ÉTAPE 1 · AGIR</span>
+<h2 style="margin-top:4px">Les 3 réflexes</h2>
+<p class="muted">Pour chaque information qui permet de reconnaître une personne, choisissez l'un de ces trois gestes.</p>
+
+<div class="grid" style="gap:16px">
+  <div class="card reflex">
+    <span class="num">RÉFLEXE 1</span>
+    <h3>🏷️ Remplacer par une étiquette</h3>
+    <p class="when"><strong>Quand ?</strong> Pour les noms de personnes, d'entreprises, de lieux. L'IA garde le sens, sans savoir de qui il s'agit.</p>
+    <div class="ba">
+      <div class="before"><span class="label">Avant</span>Jean Dupont, de la société Martin SA, a appelé Sophie.</div>
+      <div class="arrow">→</div>
+      <div class="after"><span class="label">Après</span><span class="tag">[CLIENT_1]</span>, de <span class="tag">[ENTREPRISE_A]</span>, a appelé <span class="tag">[COLLÈGUE_1]</span>.</div>
+    </div>
+    <p class="when">💡 Gardez la même étiquette pour la même personne tout au long du texte, et notez la correspondance <em>chez vous</em> pour pouvoir remettre les vrais noms ensuite.</p>
+  </div>
+
+  <div class="card reflex">
+    <span class="num">RÉFLEXE 2</span>
+    <h3>🔭 Rendre plus vague</h3>
+    <p class="when"><strong>Quand ?</strong> Pour les chiffres, adresses, dates et détails précis. On garde l'ordre de grandeur, on perd la précision.</p>
+    <div class="grid g3" style="gap:10px;margin-top:14px">
+      <div>
+        <div class="before"><span class="label">Avant</span>Il gagne 3 450 €/mois.</div>
+        <div class="after" style="margin-top:6px"><span class="label">Après</span>Il gagne entre 3 000 et 4 000 €.</div>
+      </div>
+      <div>
+        <div class="before"><span class="label">Avant</span>12 rue de la Paix, Lyon</div>
+        <div class="after" style="margin-top:6px"><span class="label">Après</span>Centre-ville d'une grande ville</div>
+      </div>
+      <div>
+        <div class="before"><span class="label">Avant</span>Née le 12 avril 1983</div>
+        <div class="after" style="margin-top:6px"><span class="label">Après</span>Quarantenaire</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reflex">
+    <span class="num">RÉFLEXE 3</span>
+    <h3>✂️ Supprimer</h3>
+    <p class="when"><strong>Quand ?</strong> Pour tout ce dont l'IA n'a <em>pas besoin</em> pour faire la tâche : e-mails, téléphones, n° de sécu, IBAN, infos de santé…</p>
+    <div class="ba">
+      <div class="before"><span class="label">Avant</span>Rappeler Mme Leroy (06 12 34 56 78), en arrêt maladie, pour son dossier n° 2024-118.</div>
+      <div class="arrow">→</div>
+      <div class="after"><span class="label">Après</span>Rappeler la cliente pour son dossier.</div>
+    </div>
+    <p class="when">💡 Règle d'or : <strong>dans le doute, on enlève</strong>. Si la réponse de l'IA est moins bonne, vous pourrez toujours rajouter un détail neutre.</p>
+  </div>
+</div>
+
+<!-- 4. AIDE À LA DÉCISION -->
+<h2>Je vois… je fais…</h2>
+<table>
+  <thead><tr><th>Dans mon texte, il y a…</th><th>Réflexe</th><th>Exemple</th></tr></thead>
+  <tbody>
+    <tr><td>Un nom de personne</td><td>🏷️ Remplacer</td><td>Paul Martin → <span class="tag">[STAGIAIRE_1]</span></td></tr>
+    <tr><td>Un nom d'entreprise ou d'école</td><td>🏷️ Remplacer ou 🔭 vague</td><td>Université de Lyon → un établissement universitaire</td></tr>
+    <tr><td>Une ville, une adresse</td><td>🔭 Rendre vague</td><td>Annecy → une ville moyenne de montagne</td></tr>
+    <tr><td>Une date précise</td><td>🔭 Rendre vague</td><td>3 mars 2024 → début 2024</td></tr>
+    <tr><td>Un âge, un salaire, un montant</td><td>🔭 Rendre vague</td><td>47 ans → la quarantaine</td></tr>
+    <tr><td>E-mail, téléphone, n° de dossier, IBAN</td><td>✂️ Supprimer</td><td>—</td></tr>
+    <tr><td>Santé, religion, opinions, vie privée</td><td>✂️ Supprimer (sauf si indispensable)</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<!-- 5. CHECK-LIST -->
+<h2>Avant de cliquer sur « Envoyer »</h2>
+<div class="card">
+  <ol class="check">
+    <li>J'ai <strong>repéré</strong> tout ce qui permet de reconnaître une personne : noms, lieux, dates, chiffres, coordonnées, informations sensibles.</li>
+    <li>J'ai <strong>remplacé</strong> les noms par des étiquettes cohérentes (même personne = même étiquette).</li>
+    <li>J'ai <strong>rendu vagues</strong> les chiffres, lieux et dates précis.</li>
+    <li>J'ai <strong>supprimé</strong> ce qui n'est pas utile à la tâche.</li>
+    <li>J'ai <strong>relu</strong> le texte final en me demandant : « un inconnu pourrait-il deviner de qui on parle ? »</li>
+  </ol>
+</div>
+
+<div class="warn">
+  <strong>⚠️ Piège n° 1 :</strong> ne demandez pas à l'IA d'anonymiser votre texte à votre place. Pour qu'elle le fasse, il faudrait d'abord lui envoyer… le texte avec les vraies données. Anonymisez <em>avant</em> de coller, par exemple avec « Rechercher / Remplacer » dans votre traitement de texte.
+</div>
+<div class="warn">
+  <strong>⚠️ Piège n° 2 :</strong> remplacer les noms par des étiquettes, c'est de la <em>pseudonymisation</em>. Si vous gardez la table de correspondance, les données restent des données personnelles au sens du RGPD. Pour un texte vraiment anonyme, il faut aussi généraliser et supprimer les détails qui permettent de recouper.
+</div>
+
+<!-- 6. EXERCICE -->
+<span class="step-tag" style="margin-top:56px">ÉTAPE 2 · S'ENTRAÎNER</span>
+<h2 style="margin-top:4px">À vous de jouer</h2>
+<div class="exo">
+  <p><strong>Consigne :</strong> vous voulez demander à une IA de rédiger un mail de relance. Anonymisez ce texte avec les 3 réflexes.</p>
+  <blockquote>« Claire Moreau, 34 ans, cheffe de projet chez Bati&nbsp;Rhône à Villeurbanne, n'a pas réglé la facture n° F-2291 de 4 870 € émise le 14 octobre 2024. Son e-mail : c.moreau@batirhone.fr. Elle m'a dit être en congé maternité. »</blockquote>
+  <details>
+    <summary>Voir une correction possible</summary>
+    <div class="after">« <span class="tag">[CLIENTE_1]</span>, cheffe de projet chez <span class="tag">[ENTREPRISE_A]</span>, une entreprise du BTP, n'a pas réglé une facture d'environ 5 000 € émise à l'automne 2024. »</div>
+    <ul class="muted" style="margin-top:12px">
+      <li>🏷️ <strong>Remplacé :</strong> le nom de la personne et de l'entreprise.</li>
+      <li>🔭 <strong>Rendu vague :</strong> le montant, la date, le secteur à la place du nom.</li>
+      <li>✂️ <strong>Supprimé :</strong> l'âge, la ville, le n° de facture, l'e-mail et le congé maternité (donnée de santé/vie privée inutile pour une relance).</li>
+    </ul>
+  </details>
+</div>
+
+<!-- 7. POUR ALLER PLUS LOIN -->
+<h2>Pour aller plus loin</h2>
+<p class="muted">Ces techniques servent surtout aux équipes qui préparent de gros volumes de données. Pas besoin de les maîtriser pour un usage quotidien.</p>
+<div class="grid g2 advanced">
+  <div class="card">
+    <h3>🔀 Permutation</h3>
+    <p class="muted" style="margin:0">Mélanger certaines informations entre plusieurs documents (ex. échanger les prénoms au hasard) pour que l'ensemble reste réaliste sans correspondre à personne.</p>
+  </div>
+  <div class="card">
+    <h3>🎲 Bruit</h3>
+    <p class="muted" style="margin:0">Modifier légèrement des valeurs (un âge ± 2 ans, un montant ± 5 %) : les statistiques restent justes, mais chaque ligne devient fausse prise isolément.</p>
+  </div>
+</div>
+
+<footer>
+  Récap en une phrase : <strong>je repère ce qui identifie, puis je remplace, je rends vague ou je supprime — avant de coller dans l'IA.</strong>
+</footer>
+
+</div>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;font:700 14px system-ui,sans-serif;background:#001662;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(20,23,43,.10)">← Menu</a>
+</body>
+</html>
