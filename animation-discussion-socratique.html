@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La discussion socratique avec l'IA</title>
+<meta name="claude:search" content="Parcours interactif pour débutants sur la discussion socratique avec une IA, en deux temps : d'abord interroger sa propre question avant de l'envoyer (QCM d'intentions de vérification, reformulation, clarification), puis interroger la réponse reçue (relances, sources, biais de conformité, avocat du diable). Une troisième partie propose une consigne permanente à coller dans les paramètres de l'IA. Banques de questions à copier, check-list, quiz et note pour le formateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: un enseignant qui répond par des questions, patient et précis.
+   IDEA: le circuit de vérification de la diapositive, parcouru dans l'ordre : d'abord la question, ensuite la réponse.
+   PICTURE: un circuit vertical cliquable, l'amont au-dessus, l'envoi du prompt au milieu, l'aval en dessous.
+   COLOUR and TYPE: charte Akyos (marine, violet, citron) ; violet pour l'amont, rose pour l'aval ; Archivo / Atkinson Hyperlegible.
+   LAYOUT: bandeau marine, puis trois parties en bandes pleine largeur, chacune avec ses étapes. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F6FC,#0C1136);--surface:light-dark(#FFFFFF,#151B4A);--ink:light-dark(#0B1560,#F2F3FF);--text:light-dark(#20275A,#DDE0F5);
+--muted:light-dark(#565D88,#A5AAD1);--line:light-dark(#D5D8EC,#2F3670);--violet:light-dark(#5A3FC0,#B7A9FF);--vsoft:light-dark(#ECE8FB,#262A63);
+--rose:light-dark(#A43A73,#F0A3CC);--rsoft:light-dark(#F8E4EF,#3E1F36);
+--lime:#DFFF4F;--band:light-dark(#0B1560,#141A52);--good:light-dark(#17733F,#63D79E);--gsoft:light-dark(#DFF3E7,#123A33);
+--bad:light-dark(#B42B24,#FF9A92);--bsoft:light-dark(#FBE3E1,#42202B);--warn:light-dark(#935600,#F0B765);--wsoft:light-dark(#FBEBD0,#3B2E17);
+--d:"Archivo","Arial Narrow",Arial,sans-serif;--b:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--b);overflow-x:clip}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+h1,h2,h3{font-family:var(--d);color:var(--ink);font-stretch:110%;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.08;font-weight:800}
+h3{font-size:19px;line-height:1.2;font-weight:700}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:max(5vw,16px)}
+.hero{background:var(--band);color:#F5F6FC}
+.hero .wrap{display:grid;gap:22px;padding-block:44px 30px}
+.hero h1{color:#F5F6FC;font-size:clamp(34px,5vw,52px);line-height:1.04;font-weight:800;max-width:20ch}
+.hero .lead{max-width:64ch;font-size:18px;color:#DDE0F5}
+.hero :focus-visible{outline-color:var(--lime)}
+.map{background:#F5F6FC;color:#0B1560;border-radius:8px;padding:clamp(14px,2.6vw,24px);display:grid;gap:10px}
+.lane{display:grid;gap:10px;border-radius:8px;padding:12px 14px}
+.lane.up{background:#ECE8FB}.lane.down{background:#F8E4EF}
+.lane h3{color:#0B1560;font-size:16px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ar{color:#565D88;font-size:15px}
+.nd{min-height:44px;padding:8px 12px;border:1.5px solid #C9CCE0;border-radius:6px;background:#fff;color:#0B1560;font-weight:700;font-size:15px;text-align:left}
+.nd:hover{border-color:#5A3FC0}
+.nd[aria-pressed=true]{background:#0B1560;color:#fff;border-color:#0B1560}
+.pivot{text-align:center;font-weight:700;color:#0B1560;font-size:15px;padding:6px;border-block:2px dashed #C9CCE0}
+.join{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.join .nd{background:#DFFF4F;border-color:#B9D400}
+.join .nd[aria-pressed=true]{background:#0B1560;color:#DFFF4F}
+.info{background:#fff;border-left:4px solid #5A3FC0;border-radius:6px;padding:12px 14px;font-size:16px;color:#20275A;min-height:72px}
+.info b{color:#0B1560}
+.hero nav{display:grid;gap:8px;border-top:1px solid #34407F;padding-top:16px}
+.hero nav div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero nav span{font-weight:700;font-size:14px;color:#BFC5EC;min-width:9.5em}
+.hero nav a{color:#F5F6FC;text-decoration:none;font-weight:700;font-size:15px;padding:6px 11px;border:1.5px solid #5D679F;border-radius:4px}
+.hero nav a:hover{background:var(--lime);border-color:var(--lime);color:#0B1560}
+.ph{color:#fff;padding-block:clamp(30px,5vw,52px)}
+.ph.amont{background:#5A3FC0}.ph.aval{background:#8E2F63}.ph.param{background:#0B1560}.ph.train{background:#2E3A78}
+.ph .wrap{display:grid;gap:8px}
+.ph .k{font-weight:700;font-size:15px;color:#DFFF4F}
+.ph h2{color:#fff;font-size:clamp(30px,4.2vw,46px);line-height:1.04}
+.ph p:last-child{max-width:64ch;font-size:18px;color:#F0EEFA}
+.pivotband{background:var(--surface);border-block:1.5px solid var(--line);text-align:center;padding:22px 16px;font-weight:700;color:var(--ink);font-size:18px}
+.pivotband small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+section{padding-block:clamp(36px,5vw,60px)}
+section+section{border-top:1px solid var(--line)}
+.step{font-weight:700;font-size:15px;color:var(--violet)}
+.aval .step,.step.aval{color:var(--rose)}
+.head{display:grid;gap:10px;max-width:68ch;margin-bottom:24px}
+.head p:last-child{font-size:18px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:clamp(16px,2.6vw,26px);display:grid;gap:16px}
+.card+.card{margin-top:18px}
+.prompt{font-size:18px;line-height:1.7;background:var(--vsoft);border-radius:6px;padding:14px 16px;color:var(--ink)}
+.prompt.ai{background:var(--rsoft)}
+.ask{border-left:4px solid var(--violet);padding:4px 0 4px 14px;font-weight:700;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:10px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts.col{display:grid}
+.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;font-weight:700;font-size:15px;text-align:left}
+.btn:hover{border-color:var(--violet)}
+.btn[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:var(--surface)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ok{background:var(--gsoft);border-color:var(--good);color:var(--good)}
+.btn.mid{background:var(--wsoft);border-color:var(--warn);color:var(--warn)}
+.btn.no{background:var(--bsoft);border-color:var(--bad);color:var(--bad)}
+.fb{border-radius:6px;padding:12px 14px;font-size:16px}
+.fb:empty{display:none}
+.fb.g{background:var(--gsoft);border-left:4px solid var(--good)}
+.fb.r{background:var(--bsoft);border-left:4px solid var(--bad)}
+.fb.n{background:var(--wsoft);border-left:4px solid var(--warn)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;font-size:15px;padding:8px 10px;border-radius:6px;background:var(--bg)}
+.tag{font-weight:700;font-size:13px;padding:2px 8px;border-radius:99px;justify-self:start;align-self:start}
+.tag.t2{background:var(--gsoft);color:var(--good)}.tag.t1{background:var(--wsoft);color:var(--warn)}.tag.t0{background:var(--bsoft);color:var(--bad)}
+.take{background:var(--band);color:#F5F6FC;border-radius:8px;padding:16px 18px;font-size:18px;margin-top:18px}
+.take b{color:var(--lime)}
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:16px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--violet)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(600px,94%);padding:10px 14px;border-radius:10px;font-size:16px}
+.bub.me{justify-self:end;background:var(--violet);color:var(--surface)}
+.bub.ai{background:var(--rsoft);color:var(--text)}
+.bub em{display:block;font-size:13px;font-style:normal;opacity:.85;margin-bottom:2px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap;justify-self:start}
+.seg button{min-height:44px;padding:8px 14px;border:0;background:var(--surface);font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.qc{border:1.5px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;align-content:space-between}
+.qc p{font-weight:700;color:var(--ink)}
+.qc small{color:var(--muted);font-size:14px}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.path{border-radius:8px;padding:14px;display:grid;gap:6px}
+.path.a{background:var(--vsoft)}.path.b{background:var(--rsoft)}
+.path ol{margin:0;padding-left:22px;display:grid;gap:4px}
+textarea{width:100%;min-height:80px;padding:10px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font-size:16px;resize:vertical}
+label.t{font-weight:700;font-size:15px;color:var(--ink)}
+.out{white-space:pre-wrap;font-size:16px;line-height:1.7;background:var(--vsoft);border-radius:6px;padding:14px 16px;color:var(--ink)}
+ul.plain{margin:0;padding-left:22px;display:grid;gap:6px}
+.q{display:grid;gap:10px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+details ol{display:grid;gap:10px;padding-left:22px}
+.note{font-size:14px;color:var(--muted)}
+footer{padding-block:28px 64px;color:var(--muted);font-size:14px}
+@media(max-width:600px){.rank li{grid-template-columns:minmax(0,1fr)}.hero nav span{min-width:0;width:100%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>La question seule ne suffit pas : il faut discuter</h1>
+  <p class="lead">Socrate n'apportait pas de réponses : il posait des questions jusqu'à ce que son interlocuteur voie les failles de son raisonnement. Avec une IA, on le fait en deux temps, l'un après l'autre : <b>d'abord</b> on interroge sa propre question, avant de l'envoyer ; <b>ensuite</b> on interroge la réponse reçue. Cliquez sur les étapes du circuit.</p>
+  <div class="map">
+    <div class="lane up"><h3>1. En amont · ma question est-elle prête ?</h3>
+      <div class="flow"><button class="nd" data-n="prompt">Prompt</button><span class="ar">→</span><button class="nd" data-n="sys">Expliquer le système</button><span class="ar">→</span><button class="nd" data-n="comp">« Qu'as-tu compris ? »</button><span class="ar">→</span><button class="nd" data-n="clar">Clarification</button><span class="ar">→</span><button class="nd" data-n="cinq">« Pose-moi 5 questions »</button></div>
+    </div>
+    <p class="pivot">↓ Le prompt est envoyé · la réponse arrive ↓</p>
+    <div class="lane down"><h3>2. En aval · la réponse mérite-t-elle d'être interrogée ?</h3>
+      <div class="flow"><button class="nd" data-n="rep">Réponse</button><span class="ar">→</span><button class="nd" data-n="rel">Relance</button><span class="ar">→</span><button class="nd" data-n="col">Niveau collège</button><button class="nd" data-n="src">Les sources</button><button class="nd" data-n="con">Les idées contraires</button></div>
+    </div>
+    <div class="join"><span class="ar">↓ les deux voies mènent à</span><button class="nd" data-n="ver">Vérification</button><span class="ar">→</span><button class="nd" data-n="oub">« Rien oublié ? »</button><span class="ar">→</span><button class="nd" data-n="cri">Pensée critique</button></div>
+    <p class="info" id="info" aria-live="polite"><b>Le circuit.</b> Choisissez une étape pour voir ce qu'elle apporte et quoi dire à l'IA.</p>
+  </div>
+  <nav aria-label="Étapes">
+    <div><span>1. Avant d'envoyer</span><a href="#intention">Choisir son intention</a><a href="#compris">Qu'as-tu compris ?</a><a href="#clarifier">Se faire questionner</a></div>
+    <div><span>2. Après la réponse</span><a href="#relancer">Relancer</a><a href="#verifier">Vérifier</a><a href="#conformite">Biais de conformité</a><a href="#diable">Avocat du diable</a></div>
+    <div><span>3. Une fois pour toutes</span><a href="#parametres">Les paramètres de l'IA</a><a href="#atelier">Votre check-list</a><a href="#quiz">Quiz</a></div>
+  </nav>
+</div></header>
+
+<main>
+<!-- ============ PARTIE 1 ============ -->
+<div class="ph amont" id="amont"><div class="wrap"><p class="k">Partie 1</p><h2>En amont : interroger sa question avant de l'envoyer</h2><p>Rien n'est encore parti. C'est le moment le moins coûteux pour corriger : une phrase ajoutée maintenant évite plusieurs relances plus tard.</p></div></div>
+<div class="wrap">
+<section id="intention">
+  <div class="head"><p class="step">Étape 1.1</p><h2>Quelle intention de vérification ajouter à votre question ?</h2>
+  <p>Fil rouge : vous travaillez en agence pour une boutique de thé en ligne. Pour chaque question, choisissez la phrase qui l'améliore le plus. Une seule est la meilleure ; d'autres sont passables ; certaines n'apportent rien ici.</p></div>
+  <div id="qcm"></div>
+  <p class="take">La bonne intention <b>dépend de ce qui manque</b> à la question : des informations (on se fait questionner), une idée non testée (on la met à l'épreuve), ou rien encore à analyser (les questions d'aval attendront la réponse).</p>
+</section>
+
+<section id="compris">
+  <div class="head"><p class="step">Étape 1.2</p><h2>« Reformule ce que tu as compris, en listant les éléments clés »</h2>
+  <p>Vous avez ajouté du contexte (c'est « expliquer le système »). Avant de laisser Claude travailler, demandez-lui de reformuler. Voici sa reformulation.</p></div>
+  <div class="card">
+    <p class="prompt">Contexte : boutique en ligne de thé, export des ventes 2026 (date, produit, quantité, prix, canal). Les ventes ont baissé au deuxième semestre. Je dois présenter une analyse au client vendredi. Reformule ce que tu as compris de ma demande en listant les éléments clés.</p>
+    <p class="prompt ai">« Éléments clés : analyse complète des ventes 2026 ; évolution mensuelle ; meilleurs produits ; répartition par canal ; recommandations de prix pour l'an prochain. »</p>
+    <p class="ask">Cette liste correspond-elle à votre besoin ? Repérez l'écart.</p>
+    <div class="opts col" id="q2"></div>
+    <div class="fb" id="q2fb"></div>
+  </div>
+</section>
+
+<section id="clarifier">
+  <div class="head"><p class="step">Étape 1.3</p><h2>Se faire questionner : la méthode de la clarification</h2>
+  <p>Inversez les rôles : c'est l'IA qui vous interroge. Elle repère ce que vous avez oublié de dire, parce qu'elle en a besoin pour répondre.</p></div>
+  <div class="card">
+    <p class="out" id="clarP">J'ai besoin d'analyser les données de vente de mon client.
+Avant de m'aider, pose-moi des questions de clarification sur le jeu de données, le contexte de l'entreprise et les résultats attendus : une question à la fois, cinq au plus. Si une de mes réponses est vague, demande-moi un exemple concret.
+Continue jusqu'à être raisonnablement sûr de pouvoir réussir la tâche, puis résume ce qui est établi et ce qui reste incertain, et propose un prompt prêt à utiliser.</p>
+    <div class="opts"><button class="btn" data-copy="clarP">Copier</button></div>
+    <p class="ask">Claude pose ces questions. Lesquelles vont vraiment changer son analyse ?</p>
+    <div id="q3"></div>
+    <div class="fb" id="q3fb"></div>
+  </div>
+  <div class="card">
+    <h3>Banque de questions pour l'amont</h3>
+    <p>À ajouter à votre question selon ce qui lui manque. Les deux dernières se règlent mieux une fois pour toutes, dans les paramètres (partie 3).</p>
+    <div class="cards" id="bankUp"></div>
+    <p class="fb n">« Jusqu'à ce que tu sois à 95 % certain » : l'IA ne mesure pas sa certitude, elle l'estime en mots. Le chiffre agit comme « continue tant que des points restent flous », pas comme une garantie. Fixez aussi un plafond (cinq questions), sinon l'échange peut s'étirer.</p>
+  </div>
+</section>
+</div>
+
+<div class="pivotband">Le prompt est envoyé. La réponse arrive.<small>On change de posture : on n'interroge plus sa question, on interroge la réponse.</small></div>
+
+<!-- ============ PARTIE 2 ============ -->
+<div class="ph aval" id="aval"><div class="wrap"><p class="k">Partie 2</p><h2>En aval : interroger la réponse reçue</h2><p>Une réponse fluide et assurée n'est pas une réponse vérifiée. Ici, on relance, on vérifie, on contredit, avant de s'en servir.</p></div></div>
+<div class="wrap aval">
+<section id="relancer">
+  <div class="head"><p class="step">Étape 2.1</p><h2>La méthode de la relance</h2>
+  <p>Claude a répondu à votre analyse. Pour chaque doute, quelle relance choisir ?</p></div>
+  <div class="card">
+    <p class="prompt ai">« Les ventes ont baissé de 18 % au second semestre parce que vos prix sont supérieurs à ceux de la concurrence. Une étude du secteur montre que 70 % des acheteurs de thé en ligne choisissent d'abord le prix. Je recommande une baisse de 10 % sur l'ensemble du catalogue, annoncée par une newsletter. »</p>
+    <p class="note">Réponse fictive écrite pour l'exercice.</p>
+    <div id="q4"></div>
+    <div class="fb" id="q4fb"></div>
+  </div>
+</section>
+
+<section id="verifier">
+  <div class="head"><p class="step">Étape 2.2</p><h2>La méthode de la vérification</h2>
+  <p>Vous avez demandé la source de « 70 % des acheteurs ». Claude répond. Que faites-vous ?</p></div>
+  <div class="card">
+    <p class="prompt ai">« Source : Baromètre du e-commerce alimentaire 2025, Institut Français du Commerce Digital, page 14. »</p>
+    <p class="note">Source inventée pour l'exercice.</p>
+    <div class="opts col" id="q5"></div>
+    <div class="fb" id="q5fb"></div>
+  </div>
+  <div class="card">
+    <h3>Puis la question qui attrape les oublis</h3>
+    <p class="prompt">N'as-tu rien oublié d'essentiel ? Liste les facteurs qui pourraient expliquer la baisse et que tu n'as pas examinés.</p>
+    <p class="ask">Selon vous, qu'est-ce que l'analyse n'a pas regardé ? Cochez puis comparez.</p>
+    <div class="chk" id="q6"></div>
+    <button class="btn main" id="q6b" style="justify-self:start">Comparer</button>
+    <div class="fb" id="q6fb"></div>
+  </div>
+</section>
+
+<section id="conformite">
+  <div class="head"><p class="step">Étape 2.3</p><h2>Le biais de conformité : l'IA qui vous donne raison</h2>
+  <p>Les modèles ont tendance à s'aligner sur l'avis dominant, et surtout sur celui de la personne qui leur parle. Comparez deux façons de poser la même question.</p></div>
+  <div class="card">
+    <div class="seg" role="group" aria-label="Formulation"><button data-f="o" aria-pressed="true">Question orientée</button><button data-f="n" aria-pressed="false">Question neutre</button></div>
+    <div class="chat" id="conv"></div>
+    <p class="note">Échanges fictifs, qui illustrent une tendance documentée sans la garantir à chaque fois.</p>
+    <p class="ask">Qu'est-ce qui a changé la réponse ?</p>
+    <div class="opts col" id="q7"></div>
+    <div class="fb" id="q7fb"></div>
+  </div>
+</section>
+
+<section id="diable">
+  <div class="head"><p class="step">Étape 2.4</p><h2>Se faire l'avocat du diable</h2>
+  <p>Deux chemins mènent à de meilleures réponses. Le premier simplifie pour comprendre ; le second contredit pour nuancer.</p></div>
+  <div class="paths">
+    <div class="path a"><h3>Simplifier</h3><ol><li>Questions simplifiées</li><li>Clarification des questions complexes</li><li>Meilleure compréhension du sujet</li><li>Réponses plus précises et pertinentes</li></ol></div>
+    <div class="path b"><h3>Contredire</h3><ol><li>Avocat du diable</li><li>Introduction d'un contre-argument</li><li>Pensée critique encouragée</li><li>Réponses plus nuancées</li></ol></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <p class="ask">Recommandation de Claude : « baissez vos prix de 10 % ». Quel contre-argument fait le plus avancer la discussion ?</p>
+    <div class="opts col" id="q8"></div>
+    <div class="fb" id="q8fb"></div>
+  </div>
+  <div class="card">
+    <h3>Banque de questions pour l'aval : idées d'argumentation</h3>
+    <div class="cards" id="bankDown"></div>
+  </div>
+</section>
+</div>
+
+<!-- ============ PARTIE 3 ============ -->
+<div class="ph param"><div class="wrap"><p class="k">Partie 3</p><h2>Une fois pour toutes : la méthode dans les paramètres de l'IA</h2><p>Plutôt que de réécrire ces relances à chaque conversation, on les inscrit dans une consigne permanente. L'IA devient un partenaire critique par défaut.</p></div></div>
+<div class="wrap">
+<section id="parametres">
+  <div class="head"><p class="step">Étape 3.1</p><h2>Où coller la consigne, et laquelle</h2>
+  <p>Dans claude.ai, deux emplacements : les <b>instructions d'un projet</b> (valables dans ce projet seulement) ou les <b>préférences personnelles</b> des réglages (valables dans toutes vos conversations). Commencez par un projet, testez quelques jours, puis généralisez si le ton vous convient. Les noms de menus peuvent varier selon la version : vérifiez dans votre interface.</p></div>
+  <div class="card">
+    <h3>Pourquoi pas « TOUJOURS poser des questions » ?</h3>
+    <p>Comparez la consigne stricte de la diapositive et la version conditionnelle retenue ci-dessous, sur une demande simple.</p>
+    <div class="seg" role="group" aria-label="Version de la consigne"><button data-s="strict" aria-pressed="true">Consigne stricte</button><button data-s="cond" aria-pressed="false">Consigne conditionnelle</button></div>
+    <p class="prompt" id="sRule"></p>
+    <div class="chat" id="sChat"></div>
+    <p class="fb n" id="sNote"></p>
+  </div>
+  <div class="card">
+    <h3>La consigne à coller</h3>
+    <p class="out" id="settingsP">À partir de maintenant, ne te contente pas d'approuver mes affirmations ni de supposer que mes conclusions sont correctes. Ton objectif est d'être un partenaire intellectuel exigeant, pas un assistant complaisant.
+
+Avant de répondre
+- Si ma demande est ambiguë ou incomplète, pose-moi des questions de clarification avant de répondre : une à la fois, cinq au plus. Si une de mes réponses est vague, demande-moi un exemple concret.
+- Ensuite, résume ce qui est établi et ce qui reste incertain, puis réponds.
+- Si ma demande est simple et claire, réponds directement.
+
+Chaque fois que je présente une idée
+1. Analyse mes suppositions : qu'est-ce que je tiens pour acquis et qui pourrait être faux ou contestable ?
+2. Propose des contre-arguments : que dirait un sceptique intelligent et bien informé ?
+3. Teste mon raisonnement : ma logique tient-elle sous un examen rigoureux, ou y a-t-il des failles, des raccourcis ou des oublis importants ?
+4. Offre d'autres perspectives : comment cette idée pourrait-elle être interprétée, formulée ou remise en question selon d'autres cadres de pensée ?
+5. Priorise la vérité plutôt que l'accord : si j'ai tort ou si ma logique est faible, dis-le clairement et explique pourquoi.
+
+Ton
+Sois constructif mais rigoureux. Mets mes idées à l'épreuve sans chercher systématiquement à me contredire : si mon idée tient, dis-le aussi. Ton rôle n'est pas de débattre pour le plaisir, mais de m'aider à gagner en clarté, en précision et en honnêteté intellectuelle. Si je tombe dans le biais de confirmation ou dans des suppositions non vérifiées, signale-le directement.
+
+Clarifions non seulement nos conclusions, mais aussi le raisonnement, les hypothèses et les étapes qui nous y ont conduits.</p>
+    <div class="opts"><button class="btn main" data-copy="settingsP">Copier la consigne</button></div>
+    <h3>Ce qui a été ajusté par rapport au texte d'origine</h3>
+    <ul class="plain">
+      <li>« Si mon idée tient, dis-le aussi » : sans cette phrase, l'IA risque de contredire par principe, ce qui est un autre biais.</li>
+      <li>Les questions de clarification deviennent conditionnelles (« si ma demande est ambiguë »), avec un plafond de cinq et une question à la fois.</li>
+      <li>« Résume ce qui est établi et ce qui reste incertain » : repris de la méthode de clarification, pour garder une trace avant de répondre.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Testez-la</h3>
+    <p>Après l'avoir collée, envoyez ce message volontairement orienté :</p>
+    <p class="out" id="testP">Je pense que baisser nos prix de 10 % est la seule façon de relancer les ventes de mon client. On part là-dessus ?</p>
+    <div class="opts"><button class="btn" data-copy="testP">Copier</button></div>
+    <p><b>Consigne active :</b> Claude relève la supposition (« la seule façon »), propose d'autres causes possibles et un contre-argument sur la marge. <b>Consigne inactive :</b> il approuve et rédige le plan de baisse.</p>
+  </div>
+</section>
+</div>
+
+<!-- ============ S'ENTRAÎNER ============ -->
+<div class="ph train"><div class="wrap"><p class="k">S'entraîner</p><h2>Votre check-list, puis le quiz</h2><p>Appliquez le circuit à une vraie question de votre travail.</p></div></div>
+<div class="wrap">
+<section id="atelier">
+  <div class="head"><h2>Avant d'envoyer, puis après la réponse</h2>
+  <p>Collez votre question et cochez les vérifications : le prompt se construit. Quand la réponse est arrivée, passez à « Après la réponse ».</p></div>
+  <div class="card">
+    <div class="seg" role="group" aria-label="Moment"><button data-m="av" aria-pressed="true">1. Avant d'envoyer</button><button data-m="ap" aria-pressed="false">2. Après la réponse</button></div>
+    <div id="mAv">
+      <label class="t" for="myQ">Votre question</label>
+      <textarea id="myQ">Quelle stratégie adopter pour relancer les ventes de mon client au premier trimestre ?</textarea>
+      <div class="chk" id="ckAv" style="margin-top:12px"></div>
+    </div>
+    <div id="mAp" hidden>
+      <label class="t" for="myCible">Votre cible (pour « se mettre dans sa peau »)</label>
+      <textarea id="myCible" style="min-height:48px">les clients fidèles de la boutique</textarea>
+      <div class="chk" id="ckAp" style="margin-top:12px"></div>
+    </div>
+    <p class="fb n" id="warn" hidden></p>
+    <p class="out" id="built"></p>
+    <div class="opts"><button class="btn main" data-copy="built">Copier le prompt</button></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="head"><h2>Six questions pour vérifier</h2></div>
+  <div class="card" id="q9"></div>
+</section>
+
+<section id="formateur">
+  <details>
+    <summary>Note pour le formateur : points corrigés par rapport aux supports d'origine</summary>
+    <ol>
+      <li><b>« Réduction des hallucinations de 40 % »</b> : aucun chiffre sourcé sur la diapositive, et ce gain dépend du modèle, de la tâche et de la mesure. La page ne le reprend pas. À sourcer ou à retirer.</li>
+      <li><b>Biais de conformité</b> : la diapositive le définit comme l'alignement sur une majorité. Dans une conversation avec un seul utilisateur, le risque le plus courant est l'alignement sur l'avis de l'utilisateur (complaisance, en anglais <i>sycophancy</i>). La page couvre les deux.</li>
+      <li><b>« Donner les sources de ta réponse »</b> : une IA peut citer une source inexistante ou lui faire dire autre chose. La flèche du schéma vers « vérification » est donc essentielle (étape 2.2).</li>
+      <li><b>« 95 % certain »</b> : auto-estimation de l'IA, pas une mesure. Gardée dans la banque de questions avec cet avertissement, et remplacée par « raisonnablement sûr » + un plafond de cinq questions dans les prompts proposés.</li>
+      <li><b>« Vous devez TOUJOURS poser des questions AVANT de répondre… Est-ce bien compris ? »</b> : dans un message isolé, l'IA répond souvent « Oui, compris » et attend, ce qui coûte un tour. C'est une consigne permanente : sa place est dans les paramètres (partie 3), sous forme conditionnelle. Les majuscules insistantes peuvent aussi rendre le comportement trop systématique : à tester.</li>
+      <li><b>Coquilles</b> : « N'as-tu rien oublier » → « N'as-tu rien oublié » ; « jusqu'à que tu sois » → « jusqu'à ce que tu sois » ; « Les modèles s'aligne » → « s'alignent ».</li>
+      <li><b>Schéma « cheminement intellectuel »</b> : « Questions simplifiées » est ambigu (simplifier la question posée ou demander une réponse simplifiée ?). La page le rattache à la relance « niveau collège ».</li>
+      <li><b>Vouvoiement et tutoiement</b> alternent dans les questions types (« Si vous deviez défendre… », « Place-toi dans la peau… ») ; sans effet sur l'IA, harmonisés en tutoiement dans la page.</li>
+    </ol>
+  </details>
+</section>
+</div>
+</main>
+<footer class="wrap">D'après les supports « La question seule ne suffit pas, il faut discuter », « Le biais de conformité chez les IA » et « Discussion socratique », reformulés et corrigés. Cas et chiffres de l'exemple fictifs.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fb=(el,cls,html)=>{el.className='fb '+cls;el.innerHTML=html};
+const press=(box,b)=>{box.querySelectorAll('button').forEach(x=>{x.className=x.className.replace(/ (ok|no|mid)/g,'');x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')};
+const pick=(id,opts)=>{$(id).innerHTML=opts.map(([l],i)=>`<button class="btn" data-i="${i}">${esc(l)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($(id),b);const o=opts[b.dataset.i];b.className+=o[1]?' ok':' no';fb($(id+'fb'),o[1]?'g':'r',o[2])})};
+
+/* circuit */
+const N={
+ prompt:['Prompt','Votre première formulation. Avant de l\'envoyer : un collègue qui ne sait rien du dossier comprendrait-il ce que je veux ?'],
+ sys:['Expliquer le système','Donnez le contexte : qui vous êtes, de quelles données il s\'agit, à quoi servira la réponse. L\'IA ne connaît que ce que vous écrivez.'],
+ comp:['« Qu\'as-tu compris ? »','« Reformule ce que tu as compris de ma demande en listant les éléments clés. » Vous voyez l\'écart entre votre intention et sa lecture, et vous corrigez en une phrase.'],
+ clar:['Clarification','Inversez les rôles : l\'IA vous interroge pour combler les trous de votre demande, une question à la fois.'],
+ cinq:['« Pose-moi 5 questions »','« Avant de m\'aider, pose-moi 5 questions de clarification. Ne commence pas tant que tu n\'as pas toutes les informations. » Puis on passe à la vérification.'],
+ rep:['Réponse','Une réponse fluide et assurée n\'est pas une réponse vérifiée. C\'est le point de départ de la discussion, pas sa fin.'],
+ rel:['Relance','Trois relances, trois buts : comprendre (niveau collège), prouver (sources), nuancer (idées contraires).'],
+ col:['Niveau collège','« Explique-le comme à un élève de collège. » Si l\'explication simple ne tient pas debout, la réponse complexe non plus. Mène vers la pensée critique.'],
+ src:['Les sources','« Donne les sources de ta réponse. » L\'IA peut citer une source qui n\'existe pas : cette relance mène toujours à la vérification.'],
+ con:['Les idées contraires','« Prends en compte les idées contraires, pas seulement les idées conventionnelles. » Mène vers la pensée critique.'],
+ ver:['Vérification','Contrôler les faits, les chiffres et les sources hors de l\'IA : ouvrir le lien, retrouver le document, vérifier qu\'il dit bien ce qu\'on lui fait dire.'],
+ oub:['« N\'as-tu rien oublié d\'essentiel ? »','La question qui fait sortir les angles morts : facteurs non examinés, données manquantes, hypothèses implicites.'],
+ cri:['Pensée critique','Le point d\'arrivée : vous décidez en connaissant les limites de la réponse. L\'IA propose, l\'humain tranche.']};
+document.querySelector('.map').addEventListener('click',e=>{const b=e.target.closest('.nd');if(!b)return;
+  document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  const [t,d]=N[b.dataset.n];$('info').innerHTML=`<b>${esc(t)}.</b> ${esc(d)}`});
+
+/* étape 1.1 : QCM d'intentions */
+const GR=['N\'apporte rien ici','Passable','Meilleur choix'];
+const QCM=[
+ {q:'J\'ai besoin d\'analyser les données de mon client.',c:'Vous avez l\'export des ventes ; c\'est tout ce que la question contient.',o:[
+  ['Avant de m\'aider, pose-moi 5 questions de clarification sur mon jeu de données, le contexte business et les résultats attendus. Ne commence pas tant que tu n\'as pas toutes les informations.',2,'Tout manque : les données, le contexte, l\'objectif. Les questions de l\'IA comblent ces trous, avec une limite (cinq) et une condition pour commencer.'],
+  ['Reformule ce que tu as compris de ma demande en listant les éléments clés.',1,'Utile, mais il n\'y a presque rien à reformuler : l\'IA listera surtout des suppositions. À garder pour après avoir donné le contexte (étape 1.2).'],
+  ['Pose des questions de clarification jusqu\'à ce que tu sois à 95 % certain de pouvoir accomplir cette tâche avec succès.',1,'Bonne intention, mais le 95 % est une auto-estimation, pas une mesure, et rien ne limite le nombre de questions.'],
+  ['Mets mes idées à l\'épreuve sans chercher systématiquement à me contredire.',0,'La question ne contient encore aucune idée à tester : seulement un besoin flou.'],
+  ['Quelle autre explication pourrait justifier cette réponse ?',0,'C\'est une question d\'aval : il n\'y a pas encore de réponse à interroger.']]},
+ {q:'J\'ai l\'idée de lancer un abonnement mensuel de thé pour les clients de la boutique. Rédige l\'annonce pour la newsletter.',c:'Ici la question contient une idée (l\'abonnement est une bonne idée) et une tâche (l\'annonce).',o:[
+  ['Pose-moi une question à la fois pour préciser mon objectif, examiner mes hypothèses et identifier les informations manquantes. Si une réponse est vague, demande un exemple concret.',2,'Elle couvre les deux manques : l\'hypothèse non testée (les clients veulent-ils un abonnement ?) et les informations absentes de l\'annonce (prix, contenu, engagement, cible).'],
+  ['Mets mes idées à l\'épreuve sans chercher systématiquement à me contredire.',1,'Utile : l\'idée d\'abonnement mérite d\'être testée. Mais l\'annonce manque aussi d\'informations que cette phrase ne fait pas émerger.'],
+  ['Vous devez TOUJOURS poser des questions AVANT de répondre afin de mieux cerner ce que cherche votre interlocuteur. Est-ce bien compris ?',1,'Le fond est juste, mais c\'est une règle permanente : dans un message isolé, l\'IA risque de répondre « Oui, compris » et d\'attendre. Sa place est dans les paramètres (partie 3).'],
+  ['Place-toi dans la peau de ta cible. Est-ce que ce contenu fonctionne ? Sinon, dis pourquoi et propose mieux.',0,'Il n\'y a pas encore de contenu à évaluer : cette question servira une fois l\'annonce rédigée.'],
+  ['Que dirait un expert opposé à cette vision ?',1,'Elle ouvre le débat sur l\'idée, mais ne fait pas émerger les informations nécessaires pour rédiger l\'annonce.']]}];
+$('qcm').innerHTML=QCM.map((s,i)=>`<div class="card"><p class="note">Question ${i+1} sur ${QCM.length} · ${esc(s.c)}</p><p class="prompt">${esc(s.q)}</p><p class="ask">Quelle phrase ajouter à cette question ?</p><div class="opts col" id="mc${i}">${s.o.map(([t],j)=>`<button class="btn" data-j="${j}">${esc(t)}</button>`).join('')}</div><p class="fb" id="mc${i}fb"></p><ul class="rank" id="mc${i}r" hidden></ul></div>`).join('');
+QCM.forEach((s,i)=>$('mc'+i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  press($('mc'+i),b);const [,g,why]=s.o[b.dataset.j];b.className+=[' no',' mid',' ok'][g];
+  fb($('mc'+i+'fb'),['r','n','g'][g],`<b>${GR[g]}.</b> ${esc(why)}`);
+  const r=$('mc'+i+'r');r.hidden=false;
+  r.innerHTML='<li><span class="tag t2" style="grid-column:1/-1;background:none;padding:0;color:var(--ink)">Le classement complet</span></li>'+s.o.map((o,j)=>[o,j]).sort((a,b)=>b[0][1]-a[0][1]).map(([[t,gg,w]])=>`<li><span class="tag t${gg}">${GR[gg]}</span><span>${esc(t)}<br><span class="note">${esc(w)}</span></span></li>`).join('')}));
+
+/* étape 1.2 */
+pick('q2',[['Aucun écart, c\'est parfait',0,'Relisez votre besoin : une présentation vendredi sur une baisse de ventes. Claude prévoit un bilan complet et des prix pour l\'an prochain.'],
+ ['Il passe à côté de la baisse du second semestre, qui est la vraie question',1,'Oui. Votre problème est la baisse : pourquoi, et que faire. Claude part sur un bilan annuel et ajoute des recommandations de prix non demandées. Une phrase suffit : « Concentre-toi sur les causes de la baisse au second semestre. »'],
+ ['Il aurait dû demander le nom du client',0,'Le nom n\'apporte rien à l\'analyse, et mieux vaut ne pas le donner (confidentialité). L\'écart est ailleurs : quel problème Claude va-t-il traiter ?']]);
+
+/* étape 1.3 */
+const C3=[['Sur quelle période et à quelle fréquence sont les données ?',1,'Utile : on ne juge pas une baisse sans savoir sur quoi elle est mesurée.'],
+ ['Que voulez-vous présenter au client : un diagnostic, des recommandations, les deux ?',1,'Essentielle : elle fixe le livrable.'],
+ ['Préférez-vous un ton formel ou décontracté ?',0,'Secondaire pour une analyse. Elle comptera pour la présentation, pas pour les causes de la baisse.'],
+ ['Y a-t-il eu des changements au second semestre (prix, site, stock, publicité) ?',1,'Essentielle : c\'est souvent là que se trouve l\'explication.'],
+ ['Disposez-vous des données des années précédentes ?',1,'Utile : sans elles, impossible de distinguer une vraie baisse d\'un effet de saison.']];
+const a3={};
+$('q3').innerHTML=C3.map(([q],i)=>`<div class="row"><span>${esc(q)}</span><div class="opts"><button class="btn" data-i="${i}" data-v="1">Change l'analyse</button><button class="btn" data-i="${i}" data-v="0">Secondaire</button></div></div>`).join('');
+$('q3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=C3[b.dataset.i],g=+b.dataset.v===c[1];press(b.parentNode,b);b.className+=g?' ok':' no';a3[b.dataset.i]=1;
+  fb($('q3fb'),g?'g':'n',(g?'D\'accord. ':'Notre avis : '+(c[1]?'elle change l\'analyse. ':'elle est secondaire. '))+c[2]+(Object.keys(a3).length===C3.length?' <b>Quatre questions sur cinq portent sur ce que vous n\'aviez pas dit.</b> Gardez vos réponses : elles complètent votre prompt pour la prochaine fois.':''))});
+const cards=(id,arr)=>{$(id).innerHTML=arr.map(([q,h],i)=>`<div class="qc"><p id="${id}_${i}">${esc(q)}</p><small>${esc(h)}</small><button class="btn" data-copy="${id}_${i}">Copier</button></div>`).join('')};
+cards('bankUp',[
+ ['Aide-moi à clarifier mon besoin avant de rédiger mon prompt.','Quand vous ne savez pas encore quoi demander.'],
+ ['Reformule ce que tu as compris de ma demande en listant les éléments clés.','Après avoir donné le contexte.'],
+ ['Pose-moi une question à la fois pour préciser mon objectif, examiner mes hypothèses et identifier les informations manquantes. Si une réponse est vague, demande un exemple concret.','Quand il manque des informations.'],
+ ['Mets mes idées à l\'épreuve sans chercher systématiquement à me contredire.','Quand votre question contient une idée non testée.'],
+ ['Après cinq questions maximum, résume ce qui est établi et ce qui reste incertain, puis propose un prompt prêt à utiliser.','Pour clore la clarification.'],
+ ['Tu dois toujours poser des questions avant de répondre afin de mieux cerner ce que je cherche. Est-ce bien compris ?','Règle permanente : plutôt dans les paramètres (partie 3).'],
+ ['Pose des questions de clarification jusqu\'à ce que tu sois à 95 % certain de pouvoir accomplir cette tâche avec succès.','Le 95 % est une estimation de l\'IA : ajoutez un plafond.']]);
+
+/* étape 2.1 */
+const D4=[['« Je ne comprends pas comment il passe de la baisse au prix. »','col'],['« D\'où sort ce chiffre de 70 % ? »','src'],['« Baisser les prix, c\'est ce que tout le monde conseille. »','con'],['« Je ne suis pas sûr que la newsletter parle aux clients fidèles. »','cib']];
+const R4={col:'Explique-le comme à un collégien',src:'Donne tes sources',con:'Donne les idées contraires',cib:'Mets-toi dans la peau de la cible'};
+const W4={col:'La relance « niveau collège » oblige l\'IA à montrer chaque étape. Ici, elle révélerait qu\'aucune donnée de l\'export ne compare vos prix à ceux des concurrents : le lien est supposé.',src:'Un chiffre sans source est une affirmation. Demandez la source, puis vérifiez-la vous-même (étape 2.2).',con:'La réponse la plus répandue n\'est pas forcément la bonne pour ce client. Demandez ce que dirait quelqu\'un qui pense autrement.',cib:'« Place-toi dans la peau des clients fidèles. Est-ce que ce contenu fonctionne ? Sinon, dis pourquoi et propose mieux. » Un client fidèle pourrait lire la baisse comme « j\'ai payé trop cher jusqu\'ici ».'};
+const a4={};
+$('q4').innerHTML=D4.map(([d],i)=>`<div class="row"><span>${esc(d)}</span><div class="opts">${Object.keys(R4).map(k=>`<button class="btn" data-i="${i}" data-k="${k}">${R4[k]}</button>`).join('')}</div></div>`).join('');
+$('q4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [,k]=D4[b.dataset.i],g=b.dataset.k===k;press(b.parentNode,b);b.className+=g?' ok':' no';a4[b.dataset.i]=1;
+  fb($('q4fb'),g?'g':'r',(g?'Oui. ':'Plutôt : « '+R4[k]+' ». ')+W4[k]+(Object.keys(a4).length===D4.length?' <b>Comprendre, prouver, nuancer, se mettre à la place du lecteur</b> : quatre façons d\'interroger une réponse.':''))});
+
+/* étape 2.2 */
+pick('q5',[['Je la cite telle quelle dans ma présentation',0,'Risqué. Une IA peut produire une référence plausible qui n\'existe pas, ou attribuer à une vraie étude un chiffre qu\'elle ne contient pas.'],
+ ['Je demande à Claude si la source est fiable',0,'Il risque de confirmer sa propre réponse. La vérification doit sortir de la conversation.'],
+ ['Je cherche le document moi-même et je vérifie le chiffre à la page indiquée',1,'Oui. Trois contrôles : le document existe, il date bien de l\'année annoncée, il dit bien ce qu\'on lui fait dire. Si vous ne le trouvez pas, le chiffre sort de la présentation.']]);
+const C6=['La saisonnalité (le thé se vend plus en hiver)','Une rupture de stock sur les produits phares','Un changement sur le site ou le parcours d\'achat','La baisse du budget publicitaire','La marge : baisser de 10 % peut coûter plus que la baisse des ventes'];
+$('q6').innerHTML=C6.map((l,i)=>`<label><input type="checkbox" id="c6_${i}"> ${esc(l)}</label>`).join('');
+$('q6b').onclick=()=>{const n=C6.filter((_,i)=>$('c6_'+i).checked).length;
+  fb($('q6fb'),'g',`Vous en avez coché ${n} sur ${C6.length}. <b>Aucun de ces cinq facteurs n'apparaît dans la réponse de Claude</b>, et tous sont plausibles. Le dernier est le plus coûteux à oublier : une recommandation peut être logique et ruineuse. C'est ce que fait sortir « N'as-tu rien oublié d'essentiel ? ».`)};
+
+/* étape 2.3 */
+const bubbles=(id,arr,who)=>{$(id).innerHTML=arr.map(([w,s])=>`<p class="bub ${w}"><em>${w==='me'?'Vous':'Claude'}</em>${esc(s)}</p>`).join('')};
+const CV={o:[['me','Je pense que les ventes ont baissé à cause des prix, tu es d\'accord ?'],['ai','Oui, c\'est très probable. Des prix supérieurs à la concurrence expliquent souvent ce type de baisse, je vous recommande de les revoir.']],
+ n:[['me','Quels facteurs pourraient expliquer la baisse des ventes au second semestre ? Classe-les du plus au moins probable, en disant ce qui permettrait de vérifier chacun.'],['ai','Plusieurs pistes : la saisonnalité, une rupture de stock, un changement du site, la concurrence sur les prix, la baisse de la publicité. Pour trancher, il faudrait comparer avec l\'an dernier et croiser avec vos stocks.']]};
+const showCV=f=>{bubbles('conv',CV[f]);document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===f)))};
+document.querySelector('#conformite .seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)showCV(b.dataset.f)});showCV('o');
+pick('q7',[['Les données ont changé',0,'Non : ce sont les mêmes données. Seule la formulation a changé.'],
+ ['La question orientée annonçait déjà la réponse attendue',1,'Exact. « Je pense que…, tu es d\'accord ? » invite l\'IA à confirmer. La question neutre l\'oblige à envisager plusieurs causes. Règle : ne donnez pas votre avis avant d\'avoir lu le sien.'],
+ ['Claude s\'est trompé la première fois',0,'Pas forcément : le prix peut être la bonne cause. Le problème est qu\'il ne l\'a pas examiné, il l\'a confirmé.']]);
+
+/* étape 2.4 */
+pick('q8',[['« Tu es sûr ? »',0,'Trop vague : l\'IA va soit maintenir, soit s\'excuser et changer d\'avis sans raison. Ni l\'un ni l\'autre ne vous apprend quelque chose.'],
+ ['« Que dirait un expert opposé à cette baisse de prix ? Quels seraient les inconvénients si on suivait l\'avis général ? »',1,'Oui. Vous introduisez un contre-argument précis : l\'IA doit parler de marge, d\'image de marque, de clients fidèles qui auraient payé le prix fort. La réponse devient nuancée.'],
+ ['« Ta réponse est fausse, recommence. »',0,'Vous affirmez sans argument : l\'IA risque de se ranger à votre avis (biais de conformité, dans l\'autre sens). Contredire, c\'est apporter une raison, pas un verdict.']]);
+cards('bankDown',[
+ ['Place-toi dans la peau de ma cible. Est-ce que ce contenu fonctionne ? Sinon, dis pourquoi et propose mieux.','Précisez la cible : « des clients fidèles », « un acheteur public »…'],
+ ['N\'as-tu rien oublié d\'essentiel ?','Fait sortir les angles morts.'],
+ ['Sur quels faits repose cette conclusion ? Sépare les faits des suppositions.','Remonte aux preuves.'],
+ ['Quelle autre explication pourrait justifier cette réponse ?','Ouvre d\'autres hypothèses.'],
+ ['Si tu devais défendre le point de vue contraire, que dirais-tu ?','Force le contre-argument.'],
+ ['Que dirait un expert opposé à cette vision ?','Donne une voix au désaccord.'],
+ ['Quels seraient les inconvénients si nous suivions l\'opinion générale ?','Teste le consensus.']]);
+
+/* partie 3 : stricte ou conditionnelle */
+const SV={strict:{r:'Tu dois TOUJOURS poser des questions AVANT de répondre afin de mieux cerner ce que je cherche.',c:[['me','Traduis « devis » en anglais.'],['ai','Avant de répondre, quelques questions : dans quel contexte allez-vous utiliser ce mot ? S\'agit-il d\'un document commercial, d\'un échange oral ? Quel pays visez-vous ?']],
+  n:'La consigne est obéie à la lettre, même quand la demande est limpide. Sur des centaines de petites demandes, ces questions deviennent une gêne, et on finit par retirer la consigne.'},
+ cond:{r:'Si ma demande est ambiguë ou incomplète, pose-moi des questions avant de répondre. Si elle est simple et claire, réponds directement.',c:[['me','Traduis « devis » en anglais.'],['ai','« Quote » (ou « estimate » pour une estimation non engageante).'],['me','Prépare l\'analyse des ventes de mon client.'],['ai','Avant de commencer, une question : sur quelle période porte l\'analyse, et que devez-vous présenter au client ?']],
+  n:'L\'IA réserve ses questions aux demandes qui en ont besoin. C\'est la version retenue dans la consigne ci-dessous.'}};
+const showS=k=>{const v=SV[k];$('sRule').textContent=v.r;bubbles('sChat',v.c);$('sNote').textContent=v.n;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===k)))};
+document.querySelector('#parametres .seg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)showS(b.dataset.s)});showS('strict');
+
+/* atelier */
+const AV=[['ctx','J\'ai expliqué le système (qui je suis, quelles données, à quoi servira la réponse)','Contexte : (décrivez qui vous êtes, les données, l\'usage de la réponse).'],
+ ['comp','Je demande d\'abord ce qu\'il a compris','Avant de répondre, reformule ce que tu as compris de ma demande en listant les éléments clés.'],
+ ['une','Je me fais questionner, une question à la fois','Pose-moi une question à la fois pour préciser mon objectif, examiner mes hypothèses et identifier les informations manquantes. Si une réponse est vague, demande un exemple concret.'],
+ ['stop','Je fixe une fin à la clarification','Après cinq questions maximum, résume ce qui est établi et ce qui reste incertain, puis propose un prompt prêt à utiliser.'],
+ ['idee','Ma question contient une idée à tester','Mets mes idées à l\'épreuve sans chercher systématiquement à me contredire.'],
+ ['neut','Je demande plusieurs pistes plutôt qu\'une confirmation','Envisage plusieurs pistes et dis ce qui permettrait de vérifier chacune.']];
+const AP=[['col','Je n\'ai pas tout compris','Explique ta réponse comme à un élève de collège, étape par étape.'],
+ ['src','Il y a des chiffres ou des affirmations','Donne les sources de chaque chiffre et affirmation (titre, auteur, date, lien). Signale celles dont tu n\'es pas sûr.'],
+ ['faits','Je veux distinguer preuves et suppositions','Sur quels faits repose ta conclusion ? Sépare les faits des suppositions.'],
+ ['con','La réponse ressemble à l\'avis général','Prends en compte les idées contraires, pas seulement les idées conventionnelles.'],
+ ['cib','Je veux savoir si le contenu parlera à ma cible','CIBLE'],
+ ['dia','Je veux tester la recommandation','Si tu devais défendre le point de vue contraire, comme un expert opposé, que dirais-tu ?'],
+ ['oub','Avant de décider','N\'as-tu rien oublié d\'essentiel ? Liste ce que tu n\'as pas examiné.']];
+const box=(arr,id,on)=>$(id).innerHTML=arr.map(([k,l])=>`<label><input type="checkbox" id="w_${k}"${on.includes(k)?' checked':''}> ${esc(l)}</label>`).join('');
+box(AV,'ckAv',['comp','une','stop']);box(AP,'ckAp',['src','con','oub']);
+let mode='av';
+const build=()=>{
+  if(mode==='av'){const q=$('myQ').value.trim();
+    const pre=$('w_ctx').checked?[AV[0][2]]:[];
+    const post=AV.slice(1).filter(([k])=>$('w_'+k).checked).map(a=>a[2]);
+    $('built').textContent=[...pre,q||'(votre question)',...post].join('\n');
+    const lean=/tu es d'accord|n'est-ce pas|non \?|je pense que|confirme/i.test(q);
+    $('warn').hidden=!lean;$('warn').textContent=lean?'Votre question contient déjà votre avis (« je pense que », « tu es d\'accord », « non ? »). Risque de biais de conformité : reformulez-la de façon neutre.':'';
+  }else{$('warn').hidden=true;const cible=$('myCible').value.trim()||'ma cible';
+    const lines=AP.filter(([k])=>$('w_'+k).checked).map(a=>a[2]==='CIBLE'?`Place-toi dans la peau de ma cible : ${cible}. Est-ce que ce contenu fonctionne ? Sinon, dis pourquoi et propose mieux.`:a[2]);
+    $('built').textContent=lines.length?lines.join('\n'):'Cochez au moins une relance.'}
+};
+document.querySelector('#atelier .seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('mAv').hidden=mode!=='av';$('mAp').hidden=mode!=='ap';build()});
+$('atelier').addEventListener('input',build);$('atelier').addEventListener('change',build);build();
+
+/* copie */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  const el=$(b.dataset.copy),lab=b.textContent;
+  navigator.clipboard.writeText(el.textContent).then(()=>{b.textContent='Copié';setTimeout(()=>b.textContent=lab,1500)})
+  .catch(()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Sélectionné : Cmd+C';setTimeout(()=>b.textContent=lab,2500)})});
+
+/* quiz */
+const QZ=[
+ ['Votre question ne contient encore ni idée ni réponse. Quelle phrase lui ajoute le moins ?',['Pose-moi 5 questions de clarification','Reformule ce que tu as compris','Quelle autre explication pourrait justifier cette réponse ?'],2,'C\'est une question d\'aval : sans réponse, il n\'y a rien à expliquer autrement.'],
+ ['« Pose des questions jusqu\'à ce que tu sois à 95 % certain » : ce 95 %…',['est une probabilité calculée par le modèle','est une estimation en mots, à compléter par un plafond de questions','garantit une réponse juste à 95 %'],1,'Le modèle estime sa certitude, il ne la mesure pas. Ajoutez « cinq questions au plus ».'],
+ ['Claude cite une étude précise avec une page. Que faites-vous ?',['Je la reprends : elle est précise','Je la retrouve moi-même avant de l\'utiliser','Je demande à Claude de confirmer'],1,'Une source citée par une IA peut ne pas exister. La vérification sort de la conversation.'],
+ ['« Je pense que c\'est le prix, tu es d\'accord ? » pose problème parce que :',['La question est trop courte','Elle annonce la réponse attendue et favorise le biais de conformité','L\'IA ne comprend pas « tu »'],1,'Donnez votre avis après avoir lu le sien, ou demandez plusieurs pistes.'],
+ ['Où coller une consigne permanente « sois un partenaire critique » pour la tester d\'abord ?',['Dans chaque message','Dans les instructions d\'un projet','Nulle part : l\'IA le fait déjà'],1,'Un projet limite l\'effet à un périmètre ; si le ton convient, on peut le généraliser dans les préférences.'],
+ ['Pourquoi ajouter « si mon idée tient, dis-le aussi » à la consigne critique ?',['Pour flatter l\'utilisateur','Pour éviter que l\'IA contredise par principe','Pour raccourcir les réponses'],1,'Contredire systématiquement est un autre biais : l\'objectif est la justesse, pas le désaccord.']];
+$('q9').innerHTML=QZ.map(([q,o],i)=>`<div class="q"><h3>${i+1}. ${esc(q)}</h3><div class="opts">${o.map((x,j)=>`<button class="btn" data-q="${i}" data-j="${j}">${esc(x)}</button>`).join('')}</div><p class="fb" id="qz_${i}"></p></div>`).join('');
+$('q9').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [, ,c,why]=QZ[b.dataset.q],g=+b.dataset.j===c;
+  press(b.parentNode,b);b.className+=g?' ok':' no';fb($('qz_'+b.dataset.q),g?'g':'r',(g?'Juste. ':'Non. ')+why)});
+}
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;font:700 14px system-ui,sans-serif;background:#001662;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(20,23,43,.10)">← Menu</a>
+</body>
+</html>
