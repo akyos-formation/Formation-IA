@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les templates de prompt : PARFAIT, REACTOR, AIDA</title>
+<meta name="claude:search" content="Support interactif pour débutants : comprendre les templates (modèles) de prompt. Prompt à trous qui se remplit, comparaison sans/avec template, avantages, modèles PARFAIT, REACTOR et AIDA avec exemples, exercice pour choisir le bon modèle, constructeur de template, quiz.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F6FC,#0C1136);--surface:light-dark(#FFFFFF,#151B4A);--ink:light-dark(#0B1560,#F2F3FF);--text:light-dark(#20275A,#DDE0F5);
+--muted:light-dark(#565D88,#A5AAD1);--line:light-dark(#D5D8EC,#2F3670);--violet:light-dark(#5A3FC0,#B7A9FF);--vsoft:light-dark(#ECE8FB,#262A63);
+--lime:#DFFF4F;--band:light-dark(#0B1560,#141A52);--good:light-dark(#17733F,#63D79E);--gsoft:light-dark(#DFF3E7,#123A33);
+--bad:light-dark(#B42B24,#FF9A92);--bsoft:light-dark(#FBE3E1,#42202B);--warn:light-dark(#935600,#F0B765);--wsoft:light-dark(#FBEBD0,#3B2E17);
+--d:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--b:var(--d);
+--c1:#4FA9D6;--c2:#4FAE58;--c3:#2E4A9E;--c4:#8B5CF0;--c5:#1F9C8F;--c6:#D46AB0;--c7:#D45A47;--c8:#E3A72F}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--b);overflow-x:clip}
+h1,h2,h3{font-family:var(--d);color:var(--ink);text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.08;font-weight:800}
+h3{font-size:19px;line-height:1.2;font-weight:700}
+p{margin:.5em 0}
+.band{background:var(--band);color:#fff;padding:56px 20px 44px}
+.band h1{color:#fff;font-size:clamp(32px,5vw,56px);line-height:1.02;font-weight:800;max-width:900px}
+.band .kicker{display:inline-block;background:var(--lime);color:#0B1560;font:700 13px var(--d);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:4px;margin-bottom:16px}
+.band p{max-width:760px;color:#DDE0F5;font-size:19px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;text-decoration:none;font-size:14px}
+.toc a:hover{background:#ffffff1a}
+section{padding:52px 0 8px}
+.step{font:700 13px var(--d);color:var(--violet);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.lead{color:var(--muted);max-width:760px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:20px}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin-top:16px;font-size:15px}
+.tip{background:var(--vsoft);border-left:4px solid var(--violet);padding:12px 16px;border-radius:8px;margin-top:16px;font-size:15px}
+button{font:700 15px var(--b);cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px}
+button:hover{border-color:var(--violet)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+button.primary{background:var(--violet);color:#fff;border-color:var(--violet)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* gabarit à trous */
+.tpl{font-size:18px;line-height:2.1}
+.tpl .lbl{font:700 15px var(--d);color:var(--ink);margin-right:6px}
+.slot{--c:#888;display:inline-block;min-width:120px;border:2px dashed var(--c);border-radius:6px;padding:0 8px;color:var(--muted);line-height:1.6;transition:background .3s,border-style .3s}
+.slot.full{border-style:solid;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}
+.caret::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--violet)}
+@keyframes blink{50%{opacity:0}}
+.cases{display:flex;flex-wrap:wrap;gap:8px}
+.cases button[aria-pressed=true]{background:var(--violet);color:#fff;border-color:var(--violet)}
+/* comparaison */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:720px){.cmp{grid-template-columns:1fr}}
+.cmp>div{border-radius:12px;padding:14px 16px;font-size:15.5px}
+.cmp .weak{background:var(--bsoft)}.cmp .better{background:var(--gsoft)}
+.cmp b.t{display:block;font-family:var(--d);margin-bottom:6px;font-size:16px}
+.chk{list-style:none;padding:0;margin:10px 0 0}
+.chk li{padding:3px 0;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+.chk li.in{opacity:1;transform:none}
+/* avantages */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:18px}
+.flip{position:relative;text-align:left;min-height:130px;padding:16px;border-radius:12px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+.flip .ico{font-size:26px;line-height:1}
+.flip .h{font:800 17px var(--d);color:var(--ink)}
+.flip .back{display:none;font-weight:400;font-size:14.5px;color:var(--text)}
+.flip[aria-expanded=true]{background:var(--vsoft);border-color:var(--violet)}
+.flip[aria-expanded=true] .back{display:block}
+.flip .more{font:400 13px var(--b);color:var(--muted);margin-top:auto}
+/* modèles */
+.mtabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.mtabs button{font:800 18px var(--d);letter-spacing:.04em;padding:10px 18px}
+.mtabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.letters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.letter{--c:#888;border:2px solid var(--c);background:var(--surface);border-radius:10px;padding:6px 10px;text-align:left;font:400 14px var(--b);color:var(--text);display:flex;align-items:baseline;gap:6px;transition:background .3s,transform .3s}
+.letter b{font:800 24px var(--d);color:var(--c)}
+.letter.on{background:color-mix(in srgb,var(--c) 22%,var(--surface));transform:translateY(-3px)}
+.lines{margin:0;padding:0;list-style:none}
+.lines li{--c:#888;border-left:5px solid var(--c);padding:8px 12px;margin-top:8px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--c) 8%,transparent);transition:opacity .35s,background .35s}
+.lines li b{font-family:var(--d);color:var(--ink)}
+.lines.dim li{opacity:.3}
+.lines.dim li.on{opacity:1;background:color-mix(in srgb,var(--c) 24%,transparent)}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media (max-width:720px){.pros{grid-template-columns:1fr}}
+.pros div{border-radius:10px;padding:12px 14px;font-size:15px}
+.pros .p{background:var(--gsoft)}.pros .m{background:var(--wsoft)}
+.pros b{display:block;font-family:var(--d)}
+.levels{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:16px}
+@media (max-width:720px){.levels{grid-template-columns:1fr}.levels .arrow{transform:rotate(90deg);justify-self:center}}
+.levels .box{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.levels .arrow{font:800 28px var(--d);color:var(--violet)}
+.ad div{border-left:5px solid var(--c);padding:6px 10px;margin-top:6px;border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--c) 12%,transparent)}
+/* exercice */
+.frag{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:6px}
+@media (max-width:680px){.frag{grid-template-columns:1fr}}
+select,textarea{font:16px var(--b);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.frag.good{background:var(--gsoft)}.frag.bad{background:var(--bsoft)}
+.fb{font-size:14px;grid-column:1/-1;display:none}
+.frag.good .fb,.frag.bad .fb{display:block}
+/* constructeur */
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:820px){.builder{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.field label{display:flex;gap:8px;align-items:center;font:700 15px var(--d);color:var(--ink)}
+.field label i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+.field small{display:block;color:var(--muted);font-size:13.5px}
+.field textarea{width:100%;min-height:48px;resize:vertical;margin-top:4px}
+.preview{position:sticky;top:16px;align-self:start}
+pre.out{white-space:pre-wrap;font:15px/1.7 var(--b);margin:10px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.meter span{display:block;height:100%;background:var(--violet);width:0;transition:width .3s}
+.seg{--c:#888;background:color-mix(in srgb,var(--c) 26%,transparent);border-bottom:3px solid var(--c);padding:1px 3px;border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--d);color:var(--ink)}
+/* quiz */
+.qz{margin-top:18px}
+.qz fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:var(--surface)}
+.qz legend{font:700 16px var(--d);color:var(--ink);padding:0 6px}
+.qz label{display:block;padding:6px 8px;border-radius:6px;cursor:pointer}
+.qz label:hover{background:var(--vsoft)}
+.qz .exp{display:none;font-size:14.5px;margin-top:6px;padding:8px 10px;border-radius:6px}
+.qz fieldset.done .exp{display:block}
+.qz fieldset.right .exp{background:var(--gsoft)}.qz fieldset.wrong .exp{background:var(--bsoft)}
+footer{padding:40px 0 80px;color:var(--muted);font-size:14px}
+.menu{position:fixed;left:16px;bottom:16px;background:var(--band);color:#fff;text-decoration:none;font:700 14px var(--d);padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px #0003}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <span class="kicker">Niveau débutant · Écrire un bon prompt</span>
+    <h1>Les templates de prompt : ne plus partir d'une page blanche</h1>
+    <p>Un template, c'est un prompt à trous : la structure reste la même, vous ne changez que ce qui est entre crochets. Ici, vous allez le voir se remplir, découvrir trois modèles connus (PARFAIT, REACTOR, AIDA), apprendre à choisir le bon, puis fabriquer le vôtre.</p>
+    <nav class="toc" aria-label="Sommaire">
+      <a href="#s1">1. Le prompt à trous</a><a href="#s2">2. Sans ou avec template</a><a href="#s3">3. Les avantages</a><a href="#s4">4. Trois modèles</a><a href="#s5">5. Choisir</a><a href="#s6">6. Fabriquer le vôtre</a><a href="#s7">7. Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="s1">
+  <div class="step">Étape 1</div>
+  <h2>Une grille fixe, des cases qui changent</h2>
+  <p class="lead">Pensez à un formulaire de commande au restaurant : entrée, plat, cuisson, boisson. Personne n'oublie rien. Le template fait pareil pour votre prompt. Choisissez un cas, puis cliquez sur <strong>Remplir</strong> : la grille ne bouge pas, seules les cases changent.</p>
+  <div class="card">
+    <div class="cases" id="cases" role="group" aria-label="Choisir un cas"></div>
+    <div class="tpl" id="tpl" aria-live="polite" style="margin-top:16px"></div>
+    <div class="row">
+      <button class="primary" id="fillTpl">Remplir les cases</button>
+      <button id="emptyTpl">Vider</button>
+    </div>
+  </div>
+  <div class="tip"><strong>Ce que vous venez de voir :</strong> trois demandes très différentes, une seule grille. C'est tout l'intérêt : vous réfléchissez une fois à la structure, puis vous la réutilisez autant que vous voulez.</div>
+</section>
+
+<section id="s2">
+  <div class="step">Étape 2</div>
+  <h2>Le prompt improvisé oublie des choses</h2>
+  <p class="lead">Même demande, deux façons de la formuler. Cliquez sur <strong>Comparer</strong> pour voir ce que Claude sait… et ce qu'il devra deviner.</p>
+  <div class="card">
+    <div class="cmp">
+      <div class="weak"><b class="t">Sans template</b>« Écris un email pour un client mécontent. »<ul class="chk" id="chkWeak"></ul></div>
+      <div class="better"><b class="t">Avec template</b><span id="betterTxt"></span><ul class="chk" id="chkBetter"></ul></div>
+    </div>
+    <div class="row"><button class="primary" id="cmpBtn">Comparer</button></div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="step">Étape 3</div>
+  <h2>Huit bonnes raisons d'utiliser un template</h2>
+  <p class="lead">Cliquez sur une carte pour voir l'exemple concret.</p>
+  <div class="grid" id="benefits"></div>
+  <p id="benefitCount" class="lead" style="font-size:14px;margin-top:10px" aria-live="polite"></p>
+</section>
+
+<section id="s4">
+  <div class="step">Étape 4</div>
+  <h2>Trois modèles à connaître</h2>
+  <p class="lead">Chaque modèle porte un nom en acronyme : chaque lettre est une case à remplir. Choisissez un modèle, puis lancez l'animation pour voir les cases s'allumer une à une.</p>
+  <div class="mtabs" role="tablist" id="mtabs"></div>
+  <div class="card" id="mpanel" role="tabpanel"></div>
+  <div class="note"><strong>À savoir :</strong> PARFAIT, REACTOR ou AIDA ne sont pas des normes officielles. Ce sont des moyens mnémotechniques diffusés par les formateurs ; vous trouverez des variantes selon les sources. Ce qui compte, ce sont les cases, pas le nom.</div>
+</section>
+
+<section id="s5">
+  <div class="step">Étape 5 · Exercice</div>
+  <h2>Quel modèle pour quelle situation ?</h2>
+  <p class="lead">Pour chaque besoin, choisissez le modèle le plus adapté, puis vérifiez.</p>
+  <div class="card" id="exo"></div>
+  <div class="row"><button class="primary" id="checkExo">Vérifier</button><span id="exoScore" aria-live="polite"></span></div>
+  <div class="card" style="overflow-x:auto">
+    <h3>L'aide-mémoire</h3>
+    <table style="margin-top:8px">
+      <thead><tr><th>Ma situation</th><th>Modèle conseillé</th></tr></thead>
+      <tbody>
+        <tr><td>Je veux un texte prêt à l'emploi (post, email, fiche)</td><td><strong>PARFAIT</strong></td></tr>
+        <tr><td>Je veux une réflexion solide, une stratégie, un plan vérifié</td><td><strong>REACTOR</strong></td></tr>
+        <tr><td>Je veux un texte qui fait vendre ou agir</td><td>Template simple + <strong>AIDA</strong></td></tr>
+        <tr><td>Je ne sais pas</td><td>Les <strong>5 composants</strong> (rôle, contexte, tâche, format, contraintes)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="step">Étape 6 · À vous</div>
+  <h2>Fabriquez votre template PARFAIT</h2>
+  <p class="lead">Remplissez les cases pour une vraie tâche de votre travail. Ensuite, cliquez sur <strong>Transformer en template</strong> : vos réponses deviennent des [crochets], et vous obtenez une grille à réutiliser.</p>
+  <div class="builder">
+    <div id="fields"></div>
+    <div class="card preview">
+      <h3 id="outTitle">Votre prompt</h3>
+      <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+      <p id="meterTxt" style="font-size:14px;color:var(--muted);margin:0"></p>
+      <pre class="out" id="out"></pre>
+      <div class="row">
+        <button class="primary" id="copyBtn">Copier</button>
+        <button id="tplBtn" aria-pressed="false">Transformer en template</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="fillBtn">Remplir avec un exemple</button>
+        <button id="clearBtn">Vider</button>
+      </div>
+      <p id="copyMsg" aria-live="polite" style="font-size:14px"></p>
+    </div>
+  </div>
+  <div class="tip"><strong>Où ranger vos templates ?</strong> Dans un fichier <code>mes-templates.md</code> (un titre par template) ou dans les instructions d'un projet Claude. Un template que vous utilisez très souvent peut ensuite devenir une <strong>Skill</strong> (Leçon 2.5).</div>
+</section>
+
+<section id="s7">
+  <div class="step">Étape 7</div>
+  <h2>Cinq questions pour vérifier</h2>
+  <form class="qz" id="quiz"></form>
+  <p id="quizScore" aria-live="polite" style="font-weight:700"></p>
+</section>
+
+<footer>
+  Support de la Leçon 1.1 bis. Les exemples PARFAIT, REACTOR et AIDA sont repris des supports de formation ; dans l'exemple AIDA, « Je suis un publicitaire » a été corrigé en « Tu es un publicitaire » (on donne un rôle à l'IA). Un template améliore les chances d'obtenir une bonne réponse, il ne la garantit pas : relisez toujours le résultat.
+</footer>
+</main>
+<a class="menu" href="index.html">← Menu</a>
+
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+/* 1. prompt à trous */
+const SLOTS = [["Tu es","rôle","c1"],["Contexte :","situation","c4"],["Tâche :","ce que je demande","c2"],["Format :","forme + longueur","c7"],["Contraintes :","à éviter / respecter","c6"]];
+const CASES = {
+  "Email client":["responsable du service client d'une agence de voyages","un client a vu son vol annulé ; nous lui proposons un avoir","rédige la réponse à son email","email de 120 mots maximum","ton empathique, pas d'excuse toute faite, proposer un appel"],
+  "Post LinkedIn":["consultant en transformation digitale","je m'adresse à des dirigeants de PME peu familiers avec l'IA","rédige un post sur 3 usages simples de l'IA au bureau","150 mots, 3 paragraphes courts","pas de jargon, pas d'emoji, finir par une question"],
+  "Compte rendu":["assistant de direction rigoureux","voici mes notes brutes de la réunion commerciale de lundi","rédige le compte rendu","3 rubriques : décisions, actions (qui / quand), points ouverts","ne rien inventer, signaler ce qui manque"]
+};
+let curCase = "Email client", filling = 0;
+const casesEl = document.getElementById("cases"), tpl = document.getElementById("tpl");
+casesEl.innerHTML = Object.keys(CASES).map(k => `<button aria-pressed="${k===curCase}" data-k="${k}">${k}</button>`).join("");
+function renderTpl(){
+  tpl.innerHTML = SLOTS.map(([l, ph, c], i) => `<div><span class="lbl">${l}</span><span class="slot" id="sl${i}" style="--c:var(--${c})">[${ph}]</span></div>`).join("");
+}
+async function fillTpl(){
+  const run = ++filling; renderTpl();
+  const vals = CASES[curCase];
+  for(let i = 0; i < vals.length; i++){
+    const el = document.getElementById("sl" + i); if(run !== filling) return;
+    el.textContent = ""; el.classList.add("full", "caret");
+    for(const ch of vals[i]){ if(run !== filling) return; el.textContent += ch; await wait(14); }
+    el.classList.remove("caret"); await wait(180);
+  }
+}
+casesEl.addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; curCase = b.dataset.k;
+  casesEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fillTpl(); });
+document.getElementById("fillTpl").onclick = fillTpl;
+document.getElementById("emptyTpl").onclick = () => { filling++; renderTpl(); };
+renderTpl();
+
+/* 2. comparaison */
+const ASK = [["Qui parle ? (rôle)","service client d'une agence de voyages"],["Que s'est-il passé ? (contexte)","vol annulé, avoir proposé"],["Quelle longueur ? (format)","120 mots maximum"],["Quel ton ? (contraintes)","empathique, sans excuse toute faite"],["Quelle suite ? (contraintes)","proposer un appel"]];
+document.getElementById("betterTxt").textContent = "« Tu es responsable du service client d'une agence de voyages. Contexte : vol annulé, nous proposons un avoir. Tâche : rédige la réponse. Format : 120 mots max. Contraintes : ton empathique, proposer un appel. »";
+document.getElementById("cmpBtn").onclick = async () => {
+  const w = document.getElementById("chkWeak"), b = document.getElementById("chkBetter");
+  w.innerHTML = ASK.map(([q]) => `<li>❓ ${esc(q)} : <em>à deviner</em></li>`).join("");
+  b.innerHTML = ASK.map(([q, a]) => `<li>✅ ${esc(q)} : ${esc(a)}</li>`).join("");
+  const wl = w.querySelectorAll("li"), bl = b.querySelectorAll("li");
+  for(let i = 0; i < ASK.length; i++){ wl[i].classList.add("in"); bl[i].classList.add("in"); await wait(320); }
+};
+
+/* 3. avantages */
+const BEN = [
+  ["📄","Fini la page blanche","Vous n'inventez pas la structure : vous remplissez des cases."],
+  ["🧩","Rien d'oublié","Chaque case vous rappelle une information : la cible, le format, le ton…"],
+  ["🎯","Des réponses plus précises","Claude reçoit tout le contexte : moins de réponses « passe-partout »."],
+  ["⏱️","Gain de temps","2 minutes de remplissage au lieu de 10 minutes de rédaction."],
+  ["🔁","Résultats réguliers","Même grille, qualité comparable d'une fois sur l'autre."],
+  ["🔧","Facile à corriger","Réponse décevante ? Vous savez quelle case améliorer."],
+  ["🤝","Facile à partager","Un collègue peut l'utiliser sans être expert."],
+  ["🎓","Vous apprenez","À force de remplir les cases, vous prenez le réflexe de les penser seul."]
+];
+const benEl = document.getElementById("benefits");
+benEl.innerHTML = BEN.map(([i, h, t], k) => `<button class="flip" aria-expanded="false" data-k="${k}"><span class="ico" aria-hidden="true">${i}</span><span class="h">${esc(h)}</span><span class="back">${esc(t)}</span><span class="more">Voir l'exemple</span></button>`).join("");
+const seen = new Set();
+benEl.addEventListener("click", e => { const b = e.target.closest(".flip"); if(!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", open);
+  b.querySelector(".more").textContent = open ? "Refermer" : "Voir l'exemple"; seen.add(b.dataset.k);
+  document.getElementById("benefitCount").textContent = seen.size === BEN.length ? "Vous avez tout vu. Lequel vous servira le plus cette semaine ?" : `${seen.size} / ${BEN.length} découvertes`; });
+
+/* 4. modèles */
+const MODELS = {
+  PARFAIT:{sub:"Le mini-brief : tout est dit en une fois",
+    letters:[["P","Position (rôle)","c1"],["A","Action (objectif)","c2"],["R","Résultat attendu","c3"],["F","Format","c7"],["A","Audience","c4"],["I","Intention","c5"],["T","Tonalité","c8"]],
+    lines:["Tu es formateur expert en réseaux sociaux dans un centre de formation professionnelle.","Rédige la consigne d'un exercice pratique sur l'audit d'une présence Instagram.","Une fiche d'exercice claire, prête à distribuer aux apprenants, avec critères d'évaluation.","Liste d'étapes numérotées, 300 mots maximum.","Apprenants en reconversion, niveau débutant en marketing digital.","Rendre l'exercice actionnable sans jargon technique excessif.","Pédagogique, encourageante."],
+    pro:"Clair et complet : reproduit la logique d'un brief client. Excellent pour les textes de communication, de marque ou de pédagogie.",
+    con:"Peut être trop directif et limiter la créativité. Astuce : laissez une case ouverte (« propose 3 approches différentes »)."},
+  REACTOR:{sub:"Le prompt en étapes : Claude réfléchit, agit, se contrôle et s'améliore",
+    letters:[["R","Réflexion","c1"],["E","Explication","c3"],["A","Action","c2"],["C","Contrôle","c6"],["T","Test","c7"],["O","Observation","c4"],["R","Révision","c5"]],
+    lines:["Réfléchis à la meilleure méthode pour expliquer la notion de KPI à des apprenants débutants.","Explique ta logique pédagogique étape par étape (pourquoi cet ordre, cette progression).","Propose un plan de séquence de cours de 45 minutes.","Vérifie que la séquence reste cohérente avec le niveau débutant et la durée impartie.","Simule les 3 premières minutes de la séquence (script formateur).","Identifie les points où les apprenants risquent de décrocher.","Améliore la séquence en conséquence."],
+    pro:"Approche rigoureuse, inspirée du raisonnement pas à pas (chain-of-thought, Leçon 2.1). Idéal pour les stratégies, les audits, les contenus argumentés. Vous pouvez intervenir à chaque étape.",
+    con:"Plus long à lire, et demande de la discipline : il faut vraiment lire les étapes intermédiaires pour en profiter."},
+  AIDA:{sub:"Une méthode marketing… pour le texte produit, pas pour le prompt",
+    letters:[["A","Attention","c7"],["I","Intérêt","c8"],["D","Désir","c6"],["A","Action","c2"]],
+    lines:null,
+    pro:"Méthode marketing éprouvée pour construire un message qui pousse à agir : publicité, page de vente, email commercial.",
+    con:"Attention à la confusion : AIDA décrit la structure de la publicité à produire. Il faut quand même un template autour (rôle, contexte, cible…)."}
+};
+const AIDA_PROMPT = [["Rôle","Tu es un publicitaire expert dans la vente de produits informatiques.","c1"],["Instruction","Crée une publicité pour un ordinateur portable haut de gamme.","c2"],["Contexte","À destination d'étudiants au budget serré ; offre de financement sur 12 mois.","c4"],["Cible","Les étudiants à l'université.","c3"],["Longueur","Annonce presse magazine.","c7"],["Méthode","Structure la publicité selon AIDA.","c8"]];
+const AIDA_AD = [["Attention","Un accroche-regard : « Ton mémoire mérite mieux qu'un ordi qui rame. »","c7"],["Intérêt","Ce que l'ordinateur change au quotidien : rapide, léger, autonomie d'une journée de cours.","c8"],["Désir","Le rendre accessible : moins de 100 € par mois pendant 12 mois.","c6"],["Action","Ce qu'il faut faire : « Simule ton financement en 2 minutes. »","c2"]];
+const mtabs = document.getElementById("mtabs"), mpanel = document.getElementById("mpanel");
+mtabs.innerHTML = Object.keys(MODELS).map(k => `<button role="tab" aria-selected="false" data-k="${k}">${k}</button>`).join("");
+let playing = 0;
+function showModel(k){
+  playing++; const m = MODELS[k];
+  mtabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k));
+  const letters = `<div class="letters">${m.letters.map(([l, n, c], i) => `<span class="letter" id="lt${i}" style="--c:var(--${c})"><b>${l}</b>${esc(n)}</span>`).join("")}</div>`;
+  let body;
+  if(m.lines){
+    body = `<ul class="lines" id="lines">${m.lines.map((t, i) => `<li id="ln${i}" style="--c:var(--${m.letters[i][2]})"><b>${esc(m.letters[i][1])} :</b> ${esc(t)}</li>`).join("")}</ul>`;
+  } else {
+    body = `<div class="levels">
+      <div class="box"><b style="font-family:var(--d)">1. Le prompt (le template)</b><div class="ad">${AIDA_PROMPT.map(([l, t, c]) => `<div style="--c:var(--${c})"><b>${l} :</b> ${esc(t)}</div>`).join("")}</div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><b style="font-family:var(--d)">2. La pub produite (structure AIDA)</b><ul class="lines" id="lines">${AIDA_AD.map(([l, t, c], i) => `<li id="ln${i}" style="--c:var(--${c})"><b>${l} :</b> ${esc(t)}</li>`).join("")}</ul><small style="color:var(--muted)">Exemple illustratif, pas une réponse réelle de Claude.</small></div>
+    </div>`;
+  }
+  mpanel.innerHTML = `<h3>${k}</h3><p class="lead" style="margin-top:4px">${esc(m.sub)}</p>${letters}${body}
+    <div class="row"><button class="primary" id="playBtn">▶ Lancer l'animation</button></div>
+    <div class="pros"><div class="p"><b>Forces</b>${esc(m.pro)}</div><div class="m"><b>Limites</b>${esc(m.con)}</div></div>`;
+  document.getElementById("playBtn").onclick = () => play(m.letters.length);
+}
+async function play(n){
+  const run = ++playing, lines = document.getElementById("lines");
+  lines.classList.add("dim");
+  for(let i = 0; i < n; i++){
+    if(run !== playing) return;
+    document.querySelectorAll(".letter.on, .lines li.on").forEach(x => x.classList.remove("on"));
+    document.getElementById("lt" + i).classList.add("on"); document.getElementById("ln" + i).classList.add("on");
+    await wait(1100);
+  }
+  if(run !== playing) return;
+  lines.classList.remove("dim"); document.querySelectorAll(".letter").forEach(x => x.classList.add("on"));
+}
+mtabs.addEventListener("click", e => { const b = e.target.closest("button"); if(b) showModel(b.dataset.k); });
+showModel("PARFAIT");
+
+/* 5. exercice */
+const OPTS = {PARFAIT:"PARFAIT",REACTOR:"REACTOR",AIDA:"Template + AIDA"};
+const FRAGS = [
+  ["Rédiger une fiche de poste prête à publier pour un commercial.","PARFAIT","Un texte prêt à l'emploi, avec une cible et un ton précis : le mini-brief PARFAIT."],
+  ["Construire et vérifier un plan de formation de 2 jours, en contrôlant la cohérence avec le niveau des stagiaires.","REACTOR","On veut un raisonnement, un contrôle et une révision : c'est le rôle de REACTOR."],
+  ["Écrire un email promotionnel qui pousse des clients à s'inscrire à un webinaire.","AIDA","Un message qui doit faire agir : un template simple, avec la consigne « structure selon AIDA »."],
+  ["Auditer la page d'accueil du site de l'entreprise et proposer des améliorations argumentées.","REACTOR","Un audit demande de l'analyse et de la rigueur : REACTOR."],
+  ["Rédiger la newsletter mensuelle d'une association pour ses bénévoles.","PARFAIT","Un texte de communication avec une audience et une tonalité : PARFAIT."]
+];
+const exo = document.getElementById("exo");
+exo.innerHTML = FRAGS.map(([t], i) => `<div class="frag" id="f${i}"><span>${esc(t)}</span>
+  <select aria-label="Modèle pour la situation ${i+1}"><option value="">— choisir —</option>${Object.entries(OPTS).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
+  <span class="fb"></span></div>`).join("");
+document.getElementById("checkExo").onclick = () => {
+  let score = 0;
+  FRAGS.forEach(([, a, why], i) => {
+    const row = document.getElementById("f" + i), ok = row.querySelector("select").value === a;
+    score += ok; row.className = "frag " + (ok ? "good" : "bad");
+    row.querySelector(".fb").textContent = (ok ? "Juste. " : `Plutôt « ${OPTS[a]} ». `) + why;
+  });
+  document.getElementById("exoScore").textContent = `${score} / ${FRAGS.length}` + (score === FRAGS.length ? " — parfait !" : " — relisez les explications.");
+};
+
+/* 6. constructeur PARFAIT */
+const P = MODELS.PARFAIT.letters.map(([, n, c], i) => ({n, c, k: "p" + i}));
+const HINT = ["Tu es…","Rédige / Prépare / Propose…","Ce que je veux obtenir à la fin…","Liste, tableau, email… + longueur","Pour qui ? Quel niveau ?","Pourquoi ? Quel effet recherché ?","Professionnel, chaleureux, direct…"];
+const BRACKET = ["rôle","action","résultat attendu","format","audience","intention","tonalité"];
+const EX = ["Tu es responsable des ressources humaines d'une PME de 40 salariés.","Rédige l'annonce de recrutement d'un commercial terrain.","Une annonce prête à publier sur notre site et sur LinkedIn.","Titre, puis 4 rubriques courtes (missions, profil, avantages, candidature), 250 mots maximum.","Commerciaux avec 2 à 5 ans d'expérience, en région lyonnaise.","Donner envie de postuler en montrant l'ambiance d'équipe, sans promesses exagérées.","Chaleureuse et directe, tutoiement interdit."];
+const fields = document.getElementById("fields");
+fields.innerHTML = P.map((p, i) => `<div class="field" style="--c:var(--${p.c})"><label for="${p.k}"><i></i>${esc(p.n)}</label><textarea id="${p.k}" placeholder="${esc(HINT[i])}"></textarea></div>`).join("");
+const v = i => document.getElementById("p" + i).value.trim();
+let asTpl = false;
+function lines(){ return P.map((p, i) => v(i) ? `${p.n} : ${asTpl ? "[" + BRACKET[i] + "]" : v(i)}` : null).filter(Boolean); }
+function render(){
+  const filled = P.filter((_, i) => v(i)).length;
+  document.getElementById("out").textContent = lines().join("\n") || "Commencez par l'action : c'est la case indispensable.";
+  document.getElementById("meter").style.width = filled / P.length * 100 + "%";
+  document.getElementById("outTitle").textContent = asTpl ? "Votre template réutilisable" : "Votre prompt";
+  document.getElementById("meterTxt").textContent = !v(1) ? "Il manque l'action : sans elle, pas de demande."
+    : !v(4) ? `${filled} / 7 cases. Ajoutez l'audience : c'est elle qui rend la réponse vraiment adaptée.`
+    : filled < 7 ? `${filled} / 7 cases remplies.` : "Les 7 cases sont remplies. Relisez : se contredisent-elles ?";
+}
+fields.addEventListener("input", render);
+document.getElementById("tplBtn").onclick = e => { asTpl = !asTpl; e.target.setAttribute("aria-pressed", asTpl); e.target.textContent = asTpl ? "Revoir mon prompt rempli" : "Transformer en template"; render(); };
+document.getElementById("fillBtn").onclick = () => { EX.forEach((t, i) => document.getElementById("p" + i).value = t); render(); };
+document.getElementById("clearBtn").onclick = () => { P.forEach((_, i) => document.getElementById("p" + i).value = ""); render(); };
+document.getElementById("copyBtn").onclick = async () => {
+  const txt = lines().join("\n"), msg = document.getElementById("copyMsg");
+  if(!txt){ msg.textContent = "Rien à copier pour l'instant."; return; }
+  try { await navigator.clipboard.writeText(txt); msg.textContent = asTpl ? "Template copié. Rangez-le dans mes-templates.md." : "Copié. Collez-le dans Claude, puis améliorez une case à la fois si besoin."; }
+  catch { msg.textContent = "Copie bloquée par le navigateur : sélectionnez le texte à la main."; }
+};
+render();
+
+/* 7. quiz */
+const QUIZ = [
+  ["Un template de prompt, c'est…", ["Un prompt secret qui débloque l'IA","Un prompt à trous, à structure fixe, qu'on remplit","Un logiciel payant"], 1, "Une grille fixe : seules les parties entre crochets changent d'une fois sur l'autre."],
+  ["Quel modèle fait raisonner Claude par étapes, avec contrôle et révision ?", ["PARFAIT","AIDA","REACTOR"], 2, "REACTOR : Réflexion, Explication, Action, Contrôle, Test, Observation, Révision."],
+  ["AIDA décrit…", ["La structure du texte publicitaire à produire","La structure obligatoire de tout prompt","Le rôle de l'IA"], 0, "AIDA organise le message final (Attention, Intérêt, Désir, Action). Il se place à l'intérieur d'un template."],
+  ["Quelle formulation donne correctement un rôle à l'IA ?", ["« Je suis un publicitaire expert… »","« Tu es un publicitaire expert… »","« Publicitaire. »"], 1, "On s'adresse à Claude : « Tu es… ». « Je suis… » décrit la personne qui écrit, pas le rôle de l'IA."],
+  ["Le principal avantage d'un template pour un débutant ?", ["Il garantit une réponse parfaite","Il évite d'oublier des informations importantes","Il dispense de relire"], 1, "Il vous rappelle chaque information à donner. Mais une case mal remplie donne une réponse vague : relisez toujours."]
+];
+const quiz = document.getElementById("quiz");
+quiz.innerHTML = QUIZ.map(([q, opts, , exp], i) => `<fieldset id="q${i}"><legend>${i+1}. ${esc(q)}</legend>
+  ${opts.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}
+  <div class="exp">${esc(exp)}</div></fieldset>`).join("");
+quiz.addEventListener("change", e => {
+  const i = +e.target.name.slice(1), fs = document.getElementById("q" + i), ok = +e.target.value === QUIZ[i][2];
+  fs.className = "done " + (ok ? "right" : "wrong");
+  const done = quiz.querySelectorAll("fieldset.done").length, right = quiz.querySelectorAll("fieldset.right").length;
+  document.getElementById("quizScore").textContent = done === QUIZ.length ? `Score : ${right} / ${QUIZ.length}` : "";
+});
+</script>
+</body>
+</html>
