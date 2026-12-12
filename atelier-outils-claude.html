@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier outils Claude</title>
+<meta name="claude:search" content="Atelier à projeter devant un groupe de débutants : les participants proposent des activités de leur quotidien, l'animateur les saisit, puis trois questions simples font découvrir l'outil Claude le plus adapté (Claude.ai, Claude Desktop, Cowork ou Claude Code). Les outils se dévoilent au fil des réponses et la carte de la promo se construit en quatre colonnes. Ressemble à un arbre de décision interactif ou à un tableau d'atelier collectif.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6670,#9aa5af);--line:light-dark(#dfe3e7,#2a323a);--tile:light-dark(#f4f6f8,#182028);--hi:#ffd84a;--hink:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 14px}
+header p{margin:0;color:var(--soft);max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{font:inherit;font-size:17px;flex:1 1 220px;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--tile);color:var(--ink)}
+input:focus{outline:none;border-color:var(--ink)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.btn{font-weight:600;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:none}
+.btn.main{background:var(--ink);color:var(--bg)}
+.link{background:none;border:0;padding:8px 0;color:var(--soft);text-decoration:underline;font-size:15px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.act{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;background:var(--tile)}
+.act.cur{border-color:var(--ink)}
+.act>button:first-child{flex:1;text-align:left;background:none;border:0;padding:12px 14px;min-height:48px;display:flex;flex-direction:column;gap:2px}
+.act small{font-size:14px;color:var(--soft)}
+.act small.done{color:var(--ink);font-weight:600}
+.act small.done::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hi);margin-right:6px}
+.del{background:none;border:0;width:44px;height:44px;color:var(--soft);font-size:22px;line-height:1}
+.empty{color:var(--soft);margin-top:14px}
+.stage{border:2px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:18px}
+.label{font-size:15px;color:var(--soft);margin:0}
+.big{font-size:clamp(24px,3.2vw,38px);line-height:1.15;font-weight:700;margin:0}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.trail li{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--tile);border:1px solid var(--line)}
+.q{font-size:clamp(19px,2vw,24px);font-weight:600;margin:0}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-size:18px;font-weight:600;padding:14px 18px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--tile)}
+.opts button:hover{border-color:var(--ink)}
+.res{background:var(--hi);color:var(--hink);border-radius:12px;padding:clamp(16px,2.5vw,26px)}
+.res h3{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px}
+.res p{margin:0 0 8px;max-width:60ch}
+.res .warn{font-size:15px;opacity:.85}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.map{grid-template-columns:minmax(0,1fr)}}
+.col{border-radius:14px;padding:16px;border:2px dashed var(--line);min-height:160px}
+.col.on{border:2px solid var(--ink)}
+.col h3{font-size:22px;margin:0 0 4px}
+.col p{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.col li{font-size:16px;padding:6px 0;border-top:1px solid var(--line)}
+.col ul{margin:0;gap:0}
+.note{font-size:14px;color:var(--soft);margin:14px 0 0}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.res{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Quel outil Claude pour quelle activité ?</h1>
+  <p>La promo propose des activités de son quotidien. Pour chacune, on répond ensemble à deux questions simples, et l'outil adapté se dévoile.</p>
+</div></header>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2>1. Vos activités</h2>
+    <form id="add">
+      <input id="txt" placeholder="Ex. : répondre à un client mécontent" autocomplete="off" aria-label="Activité proposée par la promo">
+      <button class="btn main">Ajouter</button>
+    </form>
+    <ul id="list"></ul>
+    <p class="empty" id="empty">Aucune activité pour l'instant. Demandez à la promo : « Qu'aimeriez-vous confier à une IA dans votre travail ? »</p>
+    <div class="tools">
+      <button class="link" id="seed">Ajouter les activités de l'apprenante</button>
+      <button class="link" id="reset">Tout effacer</button>
+    </div>
+  </div>
+
+  <div>
+    <h2>2. On cherche l'outil</h2>
+    <div class="stage" id="stage"></div>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>3. La carte de la promo</h2>
+  <div class="map" id="map"></div>
+  <div class="tools">
+    <button class="btn" id="copy">Copier la carte</button>
+    <span class="note" id="copied" role="status"></span>
+  </div>
+  <p class="note">Cowork et Claude Code demandent une offre payante. Les offres changent souvent : vérifiez sur claude.com avant d'acheter.</p>
+</div></section>
+
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;font:700 14px system-ui,sans-serif;background:#001662;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(20,23,43,.10)">← Menu</a>
+<script>
+{
+const T=[
+ {n:'Claude.ai',d:"La conversation, sur le web et sur téléphone.",p:"Vous collez ou joignez ce qu'il faut, Claude répond. Il ne touche à rien sur votre ordinateur : c'est vous qui agissez.",w:"Le point de départ de tout débutant. Gratuit pour commencer."},
+ {n:'Claude Desktop',d:"La même conversation, installée sur l'ordinateur.",p:"En plus de répondre, Claude peut se brancher sur des outils de votre ordinateur grâce à des connecteurs.",w:"Il faut pouvoir installer un logiciel sur son poste (pas toujours permis en entreprise)."},
+ {n:'Cowork',d:"Un assistant qui travaille sur vos fichiers, dans Claude Desktop.",p:"Vous lui ouvrez un dossier : il lit, crée, renomme et modifie les fichiers, en enchaînant les étapes tout seul.",w:"Il modifie de vrais fichiers : travaillez d'abord sur une copie du dossier."},
+ {n:'Claude Code',d:"Un assistant qui fabrique des outils, des sites, des programmes.",p:"Il écrit le code, le lance, vérifie que ça marche et corrige.",w:"Pensé pour les projets qui évoluent. Mieux vaut savoir relire et tester ce qu'il produit."}
+];
+const N={
+ start:{q:"Qu'attendez-vous de Claude ?",o:[["Une réponse : un texte, une idée, un conseil","rep"],["Un travail fait sur mes fichiers","fic"],["Un visuel : affiche, carte de vœux, logo",0,"Claude trouve les idées, écrit les textes et le brief de l'image (le prompt). L'image elle-même se fait ensuite dans un outil d'image ou dans Canva, parfois relié à Claude par un connecteur."],["Un outil, un site ou un programme","code"]]},
+ rep:{q:"Claude doit-il travailler dans un autre logiciel ?",o:[["Non : je colle ou je joins ce qu'il faut",0],["Oui, un service en ligne (Notion, Brevo, agenda…)",0,"Avec un connecteur, Claude lit et écrit directement dans le service : il prépare une page Notion ou un brouillon de newsletter Brevo. Vous validez avant tout envoi."],["Oui, un logiciel installé sur mon ordinateur",1]]},
+ fic:{q:"Combien de fichiers ?",o:[["1 à 3 : je peux les joindre à la conversation",0,"Joignez le fichier (un export Excel par exemple) : Claude le lit et produit le tableau ou le document à télécharger."],["Beaucoup, rangés dans un dossier",2]]},
+ code:{q:"Une page simple pour un jour, ou un vrai projet qui va évoluer ?",o:[["Une page simple, à usage ponctuel",0],["Un projet à faire vivre et améliorer",3]]}
+};
+const IDEAS=["Traiter les documents d'AG","Carte de vœux","Flyer","Logo","Synthèse d'un webinaire","Synthèse de réunion","Rédiger des articles pour le site (SEO)","Newsletter (Brevo)","Secrétariat, gestion de projet (Notion)","Tableau des congés ou des heures supplémentaires à partir de l'export Mysilea","Tableau de suivi des paiements"];
+const KEY='atelier-outils-claude';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={acts:[],cur:-1};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function add(t){t=t.trim();if(!t)return;st.acts.push({t,path:[],tool:null});if(st.cur<0||st.acts[st.cur].tool!==null)st.cur=st.acts.length-1;draw()}
+
+function draw(){
+  save();
+  $('empty').hidden=st.acts.length>0;
+  $('list').innerHTML=st.acts.map((a,i)=>`<li class="act ${i===st.cur?'cur':''}"><button data-i="${i}">${esc(a.t)}<small class="${a.tool!==null?'done':''}">${a.tool!==null?esc(T[a.tool].n):'Outil à trouver'}</small></button><button class="del" data-del="${i}" aria-label="Retirer « ${esc(a.t)} »">×</button></li>`).join('');
+  const a=st.acts[st.cur],s=$('stage');
+  if(!a){s.innerHTML=`<p class="label">Cliquez une activité pour chercher son outil.</p>`}
+  else{
+    const node=a.tool===null?N[a.path.length?a.path[a.path.length-1].next:'start']:null;
+    const trail=a.path.length?`<ul class="trail">${a.path.map(p=>`<li>${esc(p.ans)}</li>`).join('')}</ul>`:'';
+    s.innerHTML=`<p class="label">Activité proposée</p><p class="big">${esc(a.t)}</p>${trail}`+
+     (node?`<p class="q">${node.q}</p><div class="opts">${node.o.map((o,j)=>`<button data-o="${j}">${o[0]}</button>`).join('')}</div>`
+      :`<div class="res"><p class="label" style="color:inherit">L'outil le plus adapté</p><h3>${T[a.tool].n}</h3><p><b>${T[a.tool].d}</b></p><p>${T[a.tool].p}</p>${a.note?`<p><b>Pour cette activité :</b> ${a.note}</p>`:''}<p class="warn">${T[a.tool].w}</p></div>`)+
+     `<div class="tools">${a.path.length?`<button class="link" id="redo">Recommencer les questions</button>`:''}${a.tool!==null&&st.acts.some(x=>x.tool===null)?`<button class="btn main" id="nxt">Activité suivante</button>`:''}</div>`;
+  }
+  $('map').innerHTML=T.map((t,k)=>{const its=st.acts.filter(x=>x.tool===k);return its.length
+   ?`<div class="col on"><h3>${t.n}</h3><p>${t.d}</p><ul>${its.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></div>`
+   :`<div class="col"><h3>?</h3><p>Outil encore à découvrir</p></div>`}).join('');
+}
+
+$('add').onsubmit=e=>{e.preventDefault();add($('txt').value);$('txt').value='';$('txt').focus()};
+$('seed').onclick=()=>{IDEAS.filter(t=>!st.acts.some(a=>a.t===t)).forEach(add)};
+$('reset').onclick=()=>{if(confirm('Effacer toutes les activités de la promo ?')){st={acts:[],cur:-1};draw()}};
+$('list').onclick=e=>{
+  const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;st.acts.splice(i,1);if(st.cur>=i)st.cur--;if(st.cur<0&&st.acts.length)st.cur=0;draw();return}
+  const b=e.target.closest('[data-i]');if(b){st.cur=+b.dataset.i;draw()}
+};
+$('stage').onclick=e=>{
+  const a=st.acts[st.cur];if(!a)return;
+  const o=e.target.closest('[data-o]');
+  if(o){const node=N[a.path.length?a.path[a.path.length-1].next:'start'],[ans,next,note]=node.o[+o.dataset.o];a.path.push({ans,next});if(typeof next==='number'){a.tool=next;a.note=note||''}draw();return}
+  if(e.target.id==='redo'){a.path=[];a.tool=null;a.note='';draw()}
+  if(e.target.id==='nxt'){const i=st.acts.findIndex(x=>x.tool===null);if(i>=0){st.cur=i;draw()}}
+};
+$('copy').onclick=async()=>{
+  const txt=T.map((t,k)=>{const its=st.acts.filter(x=>x.tool===k);return its.length?`${t.n} : ${t.d}\n${its.map(x=>'- '+x.t).join('\n')}`:''}).filter(Boolean).join('\n\n');
+  try{await navigator.clipboard.writeText(txt||'Carte vide');$('copied').textContent='Carte copiée.'}catch(e){$('copied').textContent='Copie impossible dans ce navigateur.'}
+};
+function start(d){
+  if(!(d&&Array.isArray(d.acts))){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}}
+  if(d&&Array.isArray(d.acts))st=d;
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
